@@ -1,92 +1,168 @@
-# BasicOS_Project_Fall2023_ForStudents
+# Quick overview
+This file provides a quick summary on how files are organized, 
+and where are the various documents to be read to start on the project.
+
+The first document to read is here:
+https://perso.telecom-paristech.fr/apvrille/BasicOS/project.html
+If provides the main specification of the project.
+
+Additionally, this repository contains two documents you ought to read:
+- doc/ProjectSpecification.pdf: additional specifications on the project
+- doc/Cstructuring.pdf: how to split a C project in different files.
 
 
+# Files
+Here is a summary of the sub-directories:
+- Main dir: contains the main Makefile and this README
+- bin/: generated executable files
+- doc/: documents to be used to do the project
+- include/: contains the provided .h files
+- lib/: software libraries. to be used to simplify your coding
+- reset/: see below the "reset" target of the Makefile
+- tests/ contain a list of useful files to run tests. See below.
+- tools/ contain our client and server, in binary format. You can use them to test your own client or your own server
+- usrc/, uinclude/ are the C and h sources of an example of packet exchange. YOUR CODE should go there.
+- ulib/ contains the library obtained when compiling the content of usrc/
 
-## Getting started
+Note: although student_client.h and student_server.h could be in
+uinclude (as you have to implement these libraries), they are in
+include as you must not modify these files.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+# Expected work: A quick summary
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+IMPLEMENT:
 
-## Add your files
+1) implement function student_server in usrc/student_server.c
+   (ideally, this function should always return
+   and should never exit, except if the command line is buggy)
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+2) implement function student_client in usrc/student_client.c
+   (ideally, this function should always return
+   and never exit, except if the command line is buggy)
+   - return 0 makes client exit
+   - return non zero makes client restart
 
-```
-cd existing_repo
-git remote add origin https://gitlab.eurecom.fr/ludovic.apvrille/basicos_project_fall2023_forstudents.git
-git branch -M main
-git push -uf origin main
-```
 
-## Integrate with your tools
+# Project compilation and execution
+Once you have completed the above mentioned functions, 
+do as follows to compile your code:
 
-- [ ] [Set up project integrations](https://gitlab.eurecom.fr/ludovic.apvrille/basicos_project_fall2023_forstudents/-/settings/integrations)
+3) $ make
 
-## Collaborate with your team
+Then, to run your code:
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+4) type "./server" in bin/EDserver directory
+   (Don't forget to provide arguments)
+   => the server should print information on: 
+   - a port. Let's call it p.
+   - an IP address. Let's call it a.
 
-## Test and Deploy
+5) type "./client a p" in bin/EDclient directory
+   (potentially with available options)
+   where a and p are the address and port obtained 
+   at point 4 above. You can also use the name of the
+   server machine as address.
 
-Use the built-in continuous integration in GitLab.
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing(SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+# Function student_server in student_server.c
+The first parameter "channel" is a file descriptor 
+(an already connected TCP/IP socket) from which you can read 
+and write to communicate with the client.
 
-***
+A small example code is provided using "read" and
+"write" syscalls.
+You can also use "send" and "recv" (more complex)
 
-# Editing this README
+Parameters argv and argc are the ones given as
+input to the main function of "server". 
+Thus they contain the parameters given as argument to 
+the server (point 4 above). If we wish, you can add new 
+optional arguments to the server.
+    "./server optional student parameters"
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thank you to [makeareadme.com](https://www.makeareadme.com/) for this template.
 
-## Suggestions for a good README
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+# Function student_client in student_client.c
 
-## Name
-Choose a self-explaining name for your project.
+The first parameter "channel" is a file descriptor 
+(a connected TCP/IP socket) on which you can read 
+and write to communicate with the server.
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+A small example code is provided using "read" and
+"write" syscalls.
+You can also use "send" and "recv" (more complex)
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+Parameters argv and argc are the ones given as input to the main 
+of the "client". Thus they contain the 
+parameters given as argument  to the client (point 5 
+above). If we wish, you can add new 
+optional arguments to the server.
+    "./client a p optional student parameters"
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+# Provided functions
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+A small library is provided, which contains three
+functions that may be useful for your implementation:
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+- parse_commandline: you can use it to parse the
+  command lines you get from the user at client side.
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+- pkt_string: you can use it to obtain a human readable
+  version of the content of a packet header, which can
+  be useful while debugging (useless in the final code).
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+- sort_dir: you can use it to sort the string describing
+  the directory content (server response to ls) w.r.t.
+  alphabetical order.
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+These functions are in the "utilities" library
+(include/utilities.h and lib/utilities.o)
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
 
-## License
-For open source projects, say how it is licensed.
+# Makefile 
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+## Main targets
+
+
+As usual:
+
+- "make all" builds the whole project, i.e., the client
+   and server binaries in bin/EDclient and bin/EDserver.
+   These binaries are also available in bin/ as links
+
+- "make clean" removes all the files that have been
+  created by the build
+
+Moreover,
+
+- "make bin/EDclient/client" only builds the client
+
+- "make bin/EDserver/server" only builds the server
+
+
+## "test" target
+
+"make test" runs a set of tests and prints OK or KO results on output.
+Most commands can be evaluated using these tests.
+However, some of them cannot be fully automatized as the expected result is
+not totally specified: they require a manual check.
+
+To go further:
+
+- The expected results of the tests are in tests/golden
+- The generated results obtained by running the tests are in tests/result
+- The results to be manually checked are generated in tests/to_check
+
+The file tests/TESTS_DESCRIPTION.txt provide more information on tests.
+
+
+## "reset" target
+
+"make reset" re-initializes the content of bin/EDclient and bin/EDserver
+with the content of reset/EDclient and reset/EDserver.
+Warning: all files that are not in reset/EDclient and reset/EDserver
+are removed from bin/EDclient and bin/EDserver, except the client and server
+executable files. This target is useful to easily restore the initial state.
+reset/EDclient and reset/EDserver directories contain the files to be restored
+with "reset". You can put more files there if you wish to.

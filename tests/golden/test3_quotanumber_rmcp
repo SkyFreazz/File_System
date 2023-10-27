@@ -1,0 +1,23 @@
+# CLIENT CONNECTS to 127.0.0.1:49152 - connected
+get serversmall file1
+OK
+put file1
+OK
+cp file1 file2
+OK
+cp file1 file3
+OK
+cp file1 file4
+OK
+cp file1 file5
+OK
+rm file3
+OK
+rm file4
+OK
+cp file1 file3
+OK
+cp file1 file4
+OK
+cp file1 file6
+KO -5

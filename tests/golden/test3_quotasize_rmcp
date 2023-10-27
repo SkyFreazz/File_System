@@ -1,0 +1,17 @@
+# CLIENT CONNECTS to 127.0.0.1:49152 - connected
+get serverbinary file1
+OK
+put file1
+OK
+put clientbinary
+OK
+get clientbinary file
+OK
+put file
+OK
+rm file
+OK
+put file
+OK
+cp file1 file2
+KO -5

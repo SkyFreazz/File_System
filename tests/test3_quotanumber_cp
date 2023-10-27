@@ -1,0 +1,7 @@
+cp serversmall file1
+cp file1 file2
+cp file2 file3
+cp file2 file4
+cp file4 file5
+cp file4 file6
+

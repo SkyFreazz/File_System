@@ -1,0 +1,6 @@
+get serverbinary file1
+put file1
+put clientbinary
+get clientbinary file
+put file
+cp file1 file2

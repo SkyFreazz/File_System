@@ -1,0 +1,39 @@
+# CLIENT CONNECTS to 127.0.0.1:49152 - connected
+get serversmall file1
+OK
+put file1
+OK
+cp file1 file2
+OK
+rm file1
+OK
+get file2 file3
+OK
+put file3
+OK
+cat file3 7
+Line 1  -- of serversmall -- somme useless chars to fill the line
+Line 2  -- of serversmall -- somme useless chars to fill the line
+Line 3  -- of serversmall -- somme useless chars to fill the line
+Line 4  -- of serversmall -- somme useless chars to fill the line
+Line 5  -- of serversmall -- somme useless chars to fill the line
+Line 6  -- of serversmall -- somme useless chars to fill the line
+Line 7  -- of serversmall -- somme useless chars to fill the line
+OK
+cp file3 file4
+OK
+get file4 file5
+OK
+cat file4 9
+Line 1  -- of serversmall -- somme useless chars to fill the line
+Line 2  -- of serversmall -- somme useless chars to fill the line
+Line 3  -- of serversmall -- somme useless chars to fill the line
+Line 4  -- of serversmall -- somme useless chars to fill the line
+Line 5  -- of serversmall -- somme useless chars to fill the line
+Line 6  -- of serversmall -- somme useless chars to fill the line
+Line 7  -- of serversmall -- somme useless chars to fill the line
+Line 8  -- of serversmall -- somme useless chars to fill the line
+Line 9  -- of serversmall -- somme useless chars to fill the line
+OK
+get file4 file3
+KO -3

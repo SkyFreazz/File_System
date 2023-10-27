@@ -1,0 +1,16 @@
+- test0_xxx: basic tests, one single command:
+
+We use "_big" for tests handling multiple packets
+
+_ls, _cp, _rm, _put, _get, _cat, _catbig (multiple packets)
+
+_xx_err_...: should raise error (not found or exists)
+
+- test1_xxx: extra short tests
+
+
+- test2_xxx: ability to continue after error
+
+
+- test3_xxx: tests on quota
+
