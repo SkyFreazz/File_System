@@ -1,21 +1,6 @@
-// -----------------------------------------------------
-//  EXAMPLE.  to remove or replace by your project code |
-// -----------------------------------------------------
-
 /* implementation of communication.h, a library for sending 
- * and receiving packets. Packet format (different from subject):
- *    ----------------------------------------
- *   | nb | command | parameter1 | parameter2 |
- *    ----------------------------------------
- * where 
- * - nb (1 byte) is 0, 1 or 2, the number of parameters,
- * - command (16 bytes) is a (null-terminated) string
- * - parameter1 (32 bytes) is a (null-terminated) string
- * - parameter2 (32 bytes) is a (null-terminated) string
- * irrelevant parameters (w.r.t nb) are not sent
+ * and receiving packets.:
  */
-
-/* to print messages associated to detected errors */
 #include <errno.h>
 /* for fprintf, stderr,...*/
 #include <stdio.h>
@@ -23,48 +8,31 @@
 #include <unistd.h>
 /* for memcpy,...*/
 #include <string.h>
+#include <stdlib.h>
 
-/* a function to receive a packet (in pkt) on a socket channel 
- * it supposes that the received packet respects the format.
- * ( in a real program, this should be checked... )
- * Returns 1 for success and 0 for failure
- */
-int recv_pkt(char *pkt, int channel) {
-    int amount_to_receive;
-    int amount_received;
-    char *buf = pkt; // pointer to the place where received 
-                     // data will be put, begins at pkt
-
-    // decides the amount to receive by looking at the nb field
-    // thus first receive this field
-    amount_received = read(channel, buf, 1);
-    if (amount_received == -1) { //error case
-        // print error-associated message on stderr cf errno.h
-        perror("cannot write"); 
-        return 0;
-    }
-    if (amount_received == 0) { // connection closed
-        // print relevant error message on stderr
-        fprintf(stderr, "connection closed\n"); 
-        return 0;
-    }
-    else { // set amount_to_receive
-        if (*pkt == 0) amount_to_receive = 16;
-        else if (*pkt == 1) amount_to_receive = 48;
-        else amount_to_receive = 80;
-    }
-    buf++; // set pkt to the beginning of the command string
-    // receive the remaining data, which may require several reads
-    while(amount_to_receive > 0) { // data remains to send
+struct edcmd {
+    char cmd; // byte containing the command
+    unsigned short datasize; // unsigned int 16
+    char option1[32]; // 32 bytes option1
+    char option2[32]; // 32 bytes option2
+    char data[4027]; //data
+};
+    /* a function to read from channel until the amount_to_receive number of byte is read
+     * Returns -1 if cannot read
+     *         0 if connection closed
+     *         1 if successful
+     */
+int read_until_amount(int channel, char *buf, int amount_to_receive) {
+    
+    int amount_received = 0;
+    while(amount_to_receive > 0) { // data remains to receive
         amount_received = read(channel, buf, amount_to_receive);
         if (amount_received == -1) { //error case
-            // print error-associated message on stderr. cf errno.h
-            perror("cannot write"); 
-            return 0;
+            // print error-associated message on stderr. cf errno.h 
+            return -1;
         }
         if (amount_received == 0) { // connection closed
-            // print relevant error message on stderr
-            fprintf(stderr, "connection closed\n"); 
+            // print relevant error message on stderr 
             return 0;
         }
         else { // amount_received data has been read
@@ -74,6 +42,61 @@ int recv_pkt(char *pkt, int channel) {
             buf = buf + amount_received;
         }
     }
+    return 1;
+}
+
+    /* a function to read a packet and parsing it into an edcmd struct
+     * Returns -1 if cannot read
+     *         -2 if the packet doesn't start with "ED"
+     *         -3 bad packet format 
+     *         0 if connection closed
+     *         1 if successful
+     */
+int recv_pkt(int channel, struct edcmd *cmd) {
+    
+    int err;
+    int amount_to_receive;
+    char *buf = malloc(4096*8); // allocating 4096 bytes to the buffer that will be used to read the packet
+    char *bufi = buf; //index to the next empty position on the buffer buf
+
+    err = read_until_amount(channel, buf, 2); //reading the first 2 byte of data
+    if (err != 1) { //error case
+        return err;
+    }
+    else { // set amount_to_receive
+        if (strcmp("ED", bufi) == 0) amount_to_receive = 67; //if the packet starts with "ED", we can read al the header 
+        else {
+            return -2;
+        };
+        
+    }
+    bufi+= 2; // increase the index by 2 as we already read 2 bytes of data
+    // receive the remaining data of the header
+    err = read_until_amount(channel, bufi, amount_to_receive);
+    bufi += amount_to_receive;
+    if (err != 1) { //error case
+        return err;
+    }
+    //parsing the data contained in buf in the edcmd struct
+    memcpy(&(cmd->cmd), buf+2, 1);
+    memcpy(&(cmd->datasize), buf+3, 2);
+    memcpy(cmd->option1, buf+5, 32);
+    memcpy(cmd->option2, buf+37, 32);
+    //defining the number of bytes that needs to be read for data
+    if (cmd->datasize > 4027) {
+        return -3;
+    }
+    else {
+        amount_to_receive = cmd->datasize;
+    }
+    //reading data
+    err = read_until_amount(channel, bufi, amount_to_receive);
+    if (err != 1) { //error case
+        return err;
+    }
+    //filling data in the struct
+    memcpy(cmd->data, buf+69, amount_to_receive);
+    free(buf);
     return 1; // if this line is reached, no error occured.
 }
 
@@ -83,18 +106,20 @@ int recv_pkt(char *pkt, int channel) {
  * the parameter packet must respect the format.
  * Returns 1 for success and 0 for failure
  */
-int send_pkt(char *pkt, int channel) {
-    int amount_to_send = 17; // value when the field nb contains 0, 
+int send_pkt(int channel, struct edcmd cmd) {
+    int amount_to_send = 69 + cmd.datasize; // length of the packet
     int amount_sent;
-    char *buf = pkt; // pointer to the data to send, begins at pkt
-
-    // decides the amount to send by looking at the nb field
-    if(*pkt == 1) amount_to_send = 49; // nb contains 1
-    else if (*pkt == 2) amount_to_send = 81; // nb contains 2
-
+    char *buf = malloc(amount_to_send*8); // create a buffer for the packet
+    char *bufi = buf;
+    *buf = 'E'; *(buf+1) = 'D';
+    memcpy(buf+2, &cmd.cmd, 1);
+    memcpy(buf+3, &cmd.datasize, 2);
+    memcpy(buf+5, cmd.option1, 32);
+    memcpy(buf+37, cmd.option2, 32);
+    memcpy(buf+69, cmd.data, cmd.datasize);
     // send the packet which may require several writes
     while(amount_to_send > 0) { // data remains to send
-        amount_sent = write(channel, buf, amount_to_send);
+        amount_sent = write(channel, bufi, amount_to_send);
         if (amount_sent == -1) { //error case
             // print specific message for closed connection (cf errno.h)
             if(errno == EPIPE)
@@ -113,11 +138,9 @@ int send_pkt(char *pkt, int channel) {
             // update amount of data to send
             amount_to_send = amount_to_send - amount_sent;
             // points to remaining data
-            buf = buf + amount_sent;
+            bufi = bufi + amount_sent;
         }
     }
+    free(buf);
     return 1; // if this line is reached, no error occured.
 }
-// --------------------------------------------------
-//  END of EXAMPLE code to remove or replace         |
-// --------------------------------------------------
