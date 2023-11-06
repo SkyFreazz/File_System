@@ -1,6 +1,9 @@
 /* implementation of communication.h, a library for sending 
  * and receiving packets.:
  */
+/* for pkt_string*/
+#include "../include/utilities.h"
+
 #include <errno.h>
 /* for fprintf, stderr,...*/
 #include <stdio.h>
@@ -10,7 +13,8 @@
 #include <string.h>
 #include <stdlib.h>
 
-struct edcmd {
+
+struct edpkt {
     char cmd; // byte containing the command
     unsigned short datasize; // unsigned int 16
     char option1[32]; // 32 bytes option1
@@ -52,7 +56,7 @@ int read_until_amount(int channel, char *buf, int amount_to_receive) {
      *         0 if connection closed
      *         1 if successful
      */
-int recv_pkt(int channel, struct edcmd *cmd) {
+int recv_pkt(int channel, struct edpkt *cmd) {
     
     int err;
     int amount_to_receive;
@@ -64,8 +68,9 @@ int recv_pkt(int channel, struct edcmd *cmd) {
         return err;
     }
     else { // set amount_to_receive
-        if (strcmp("ED", bufi) == 0) amount_to_receive = 67; //if the packet starts with "ED", we can read al the header 
+        if (bufi[0] == 'E' && bufi[1] == 'D') amount_to_receive = 67; //if the packet starts with "ED", we can read al the header 
         else {
+            printf("%s", buf);
             return -2;
         };
         
@@ -96,6 +101,7 @@ int recv_pkt(int channel, struct edcmd *cmd) {
     }
     //filling data in the struct
     memcpy(cmd->data, buf+69, amount_to_receive);
+    //pkt_string(buf);
     free(buf);
     return 1; // if this line is reached, no error occured.
 }
@@ -106,7 +112,7 @@ int recv_pkt(int channel, struct edcmd *cmd) {
  * the parameter packet must respect the format.
  * Returns 1 for success and 0 for failure
  */
-int send_pkt(int channel, struct edcmd cmd) {
+int send_pkt(int channel, struct edpkt cmd) {
     int amount_to_send = 69 + cmd.datasize; // length of the packet
     int amount_sent;
     char *buf = malloc(amount_to_send*8); // create a buffer for the packet
