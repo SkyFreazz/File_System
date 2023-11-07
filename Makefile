@@ -5,18 +5,29 @@ export
 .PHONY: clean test reset subject
 
 all: dirs bin/EDclient/client bin/EDserver/server
+client: dirs bin/EDclient/client
+server: dirs bin/EDserver/server
 
 dirs: 
 	mkdir -p bin
 	mkdir -p bin/EDclient
 	mkdir -p bin/EDserver
 	mkdir -p ulib
+	mkdir -p ulib/server
+	mkdir -p ulib/client
 	mkdir -p uinclude
 
 	@# in the following lines, $@ denotes the current target
 
 ulib/communication.o: uinclude/communication.h usrc/communication.c
 	$(CC) -c -o $@ usrc/communication.c
+
+ulib/server/put.o: uinclude/server/put.h usrc/server/put.c
+	$(CC) -c -o $@ usrc/server/put.c
+
+ulib/server/rm.o: uinclude/server/rm.h usrc/server/rm.c
+	$(CC) -c -o $@ usrc/server/rm.c
+
 
 ulib/student_client.o: include/student_client.h usrc/student_client.c
 	$(CC) -c -o $@ usrc/student_client.c
@@ -28,15 +39,15 @@ bin/EDclient/client: lib/nettools.o lib/utilities.o ulib/student_client.o ulib/c
 	$(CC) -o $@ lib/nettools.o lib/utilities.o ulib/student_client.o ulib/communication.o lib/client.o
 	ln -f $@ bin/
 
-bin/EDserver/server: lib/nettools.o ulib/student_server.o ulib/communication.o lib/server.o
-	$(CC) -o $@ lib/nettools.o ulib/student_server.o ulib/communication.o lib/server.o
+bin/EDserver/server: lib/nettools.o ulib/student_server.o ulib/communication.o ulib/server/put.o lib/server.o
+	$(CC) -o $@ lib/nettools.o ulib/student_server.o ulib/communication.o lib/server.o ulib/server/put.o
 	ln -f $@ bin/
 
 clean:
 	if [ -d ./tests ]; then \
 		$(MAKE) clean -C tests/ ; \
 	fi
-	rm -f bin/EDserver/server bin/EDclient/client ulib/*.o bin/server bin/client
+	rm -f bin/EDserver/server bin/EDclient/client ulib/*.o ulib/server/*.o ulib/client/*.o bin/server bin/client
 
 reset:
 	if [ -f ./bin/EDserver/server ]; then \
