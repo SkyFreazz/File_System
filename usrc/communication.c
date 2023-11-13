@@ -3,6 +3,7 @@
  */
 /* for pkt_string*/
 #include "../include/utilities.h"
+#include "../uinclude/communication.h"
 
 #include <errno.h>
 /* for fprintf, stderr,...*/
@@ -12,15 +13,6 @@
 /* for memcpy,...*/
 #include <string.h>
 #include <stdlib.h>
-
-
-struct edpkt {
-    char cmd; // byte containing the command
-    unsigned short datasize; // unsigned int 16
-    char option1[32]; // 32 bytes option1
-    char option2[32]; // 32 bytes option2
-    char data[4027]; //data
-};
     /* a function to read from channel until the amount_to_receive number of byte is read
      * Returns -1 if cannot read
      *         0 if connection closed
@@ -51,8 +43,7 @@ int read_until_amount(int channel, char *buf, int amount_to_receive) {
 
     /* a function to read a packet and parsing it into an edcmd struct
      * Returns -1 if cannot read
-     *         -2 if the packet doesn't start with "ED"
-     *         -3 bad packet format 
+     *         -2 bad packet format 
      *         0 if connection closed
      *         1 if successful
      */
@@ -70,7 +61,6 @@ int recv_pkt(int channel, struct edpkt *cmd) {
     else { // set amount_to_receive
         if (bufi[0] == 'E' && bufi[1] == 'D') amount_to_receive = 67; //if the packet starts with "ED", we can read al the header 
         else {
-            printf("%s", buf);
             return -2;
         };
         
@@ -89,7 +79,7 @@ int recv_pkt(int channel, struct edpkt *cmd) {
     memcpy(cmd->option2, buf+37, 32);
     //defining the number of bytes that needs to be read for data
     if (cmd->datasize > 4027) {
-        return -3;
+        return -2;
     }
     else {
         amount_to_receive = cmd->datasize;
