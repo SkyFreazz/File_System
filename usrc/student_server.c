@@ -3,6 +3,11 @@
 /* user defined library for sending and receiving packets */
 #include "../uinclude/communication.h"
 
+#include "../uinclude/server/put.h"
+#include "../uinclude/server/rm.h"
+#include "../uinclude/server/cp.h"
+#include "../uinclude/server/cat.h"
+
 /* for printf,...*/
 #include <stdio.h>
 #include <stdlib.h>
@@ -13,8 +18,35 @@
 #include <signal.h>
 
 #include <string.h>
+#include <linux/limits.h>
+#include <limits.h>
+
+#include <sys/types.h>
+#include <sys/stat.h>
+
+#include <dirent.h> 
+
+// for chdir
+#include <unistd.h> 
+#include <fcntl.h> 
 
 
+unsigned long quotasize = ULONG_MAX;
+unsigned long quotanumber = ULONG_MAX;
+
+//contain the current size of the directory
+unsigned long dirsize = 0;
+//contain the current number of files in the directory
+unsigned long dirnumber = 0;
+
+int isDir(const char* fileName)
+{
+    struct stat path;
+
+    stat(fileName, &path);
+
+    return !S_ISREG(path.st_mode);
+}
 
 void student_server(int channel, int argc, char *argv[]) {
     // Writing to a closed socket causes a SIGPIPE signal, which makes 
@@ -28,22 +60,53 @@ void student_server(int channel, int argc, char *argv[]) {
     for (int i=0;i<argc;i++) {
         if (argv[i][0] == '-') {
             if (strcmp(argv[i], "-quotasize") == 0) {
-                int quotasize = atoi(argv[i+1]);
-                printf("using a maximum number of %d bytes\n", quotasize);
+                quotasize = atol(argv[i+1]);
+                printf("using a maximum number of %lu bytes\n", quotasize);
             }
             else if (strcmp(argv[i], "-quotanumber") == 0) {
-                int quotanumber = atoi(argv[i+1]);
-                printf("using %d files maximum\n", quotanumber);
+                quotanumber = atol(argv[i+1]);
+                printf("using %lu files maximum\n", quotanumber);
             }
             else if (strcmp(argv[i], "-directory") == 0) {
                 char *dir = argv[i+1];
+                if (!isDir(dir)) {
+                    fprintf(stderr, "%s is not a directory\n", dir);
+                    exit(0);
+                }
                 printf("using %s directory\n", dir);
+                chdir(dir);
             }
             else {
                 fprintf(stderr,"Unknown option %s\n", argv[i]);
+                exit(0);
             }
         }
     }
+
+    //calculate dirsize and dirnumber
+    unsigned long filesize;
+    dirsize = 0;
+    dirnumber = 0;
+    int f;
+    DIR *d;
+    struct dirent *dirs;
+    d = opendir(".");
+    if (d) {
+        while ((dirs = readdir(d)) != NULL) {
+            if (!isDir(dirs->d_name)) {
+                dirnumber += 1;
+                f = open(dirs->d_name, O_RDONLY);
+                filesize = lseek(f, 0, SEEK_END); // seek to end of file
+                dirsize += filesize;
+                close(f);
+            }
+        }
+        closedir(d);
+    }
+    printf("dirsize: %lu\n", dirsize);
+    printf("dirnumber: %lu\n", dirnumber);
+
+
 
     struct edpkt cmd;
     int err;
@@ -55,25 +118,29 @@ void student_server(int channel, int argc, char *argv[]) {
         if (err != 1) {
             //handle error
             printf("error: %d\n", err);
+            if (err == -2) {
+                struct edpkt response;
+                response.datasize = 0;
+                response.cmd = -1;
+                send_pkt(channel, response);
+            }
             break;
         }
         else { 
-            printf("Command: %d\n", cmd.cmd);
-            printf("Data Size: %hu\n", cmd.datasize);
-            printf("Option 1: %s\n", cmd.option1);
-            printf("Option 2: %u\n", *(unsigned int *)cmd.option2);       
-            printf("Data: %s\n", cmd.data);
+            //printf("Command: %d\n", cmd.cmd);
+            //printf("Data Size: %hu\n", cmd.datasize);
+            //printf("Option 1: %s\n", cmd.option1);
+            //printf("Option 2: %u\n", *(unsigned int *)cmd.option2);       
+            //printf("Data: %s\n", cmd.data);
             switch (cmd.cmd)
             {
             case 1:
                 printf("put command\n");
-                struct edpkt response;
-                response.cmd = 0;
-                response.datasize = 0;
-                send_pkt(channel, response);
+                err = put_server(channel, cmd);
                 break;
             case 2:
                 printf("rm command\n");
+                err = rm(channel, cmd);
                 break;
             case 3:
                 printf("get command\n");
@@ -83,9 +150,11 @@ void student_server(int channel, int argc, char *argv[]) {
                 break;
             case 5:
                 printf("cat command\n");
+                err = cat_server(channel, cmd);
                 break;
             case 6:
                 printf("cp command\n");
+                err = cp_server(channel, cmd);
                 break;
 
             default:

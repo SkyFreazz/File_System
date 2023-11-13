@@ -1,6 +1,6 @@
 #ifndef REMOVE_H
 #define REMOVE_H
 
-int remove(struct edpkt cmd);
+int rm(int channel, struct edpkt cmd);
 
 #endif
