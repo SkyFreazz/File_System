@@ -32,16 +32,15 @@
  */
 #include <signal.h>
 
-// FUNCTIONS
-// ...
-// empty because all used functions in this example are provided by
-// "provided", "communication" and system provided libraries.
-// --------------------------------------------------
-//  END of EXAMPLE code to replace                   |
-// --------------------------------------------------
+//to open the files
+#include <fcntl.h>
+#include <unistd.h>
+#include <stdlib.h>
 
+//include all the file we create
+#include "../uinclude/client/make_cmd.h"
 
-// !! This is the function you must implement for your project
+// !! This is the function you must implement for your proje'c't
 // here we provide an implementation related to the example, not
 // to the project... return 0 to exit or another value to restart 
 // the client.
@@ -52,25 +51,28 @@ int student_client(int channel, int argc, char *argv[]) {
     // Then, these problematic writes will simply return -1 with the EPIPE
     // error in errno and not cause an exit. 
     // (cf the line with "EPIPE" in send_pkt in usrc/communication.c).
+    printf("Hello\n");
     signal(SIGPIPE, SIG_IGN);
 
     int interactive  = 0;
     int analyze = 0;
+    char* analyze_str;
+    char * dir;
 
     //starting args
     for (int i=0;i<argc;i++) {
         if (argv[i][0] == '-') {
             if (strcmp(argv[i], "-interactive") == 0) {
                 interactive = 1;
-                printf("Interactive mode");
+                printf("Interactive mode\n");
             }
             else if (strcmp(argv[i], "-analyze") == 0) {
-                int analyze = 1;
-                char* analyze_str = argv[i + 1];
-                printf("Analyze mode");
+                analyze = 1;
+                analyze_str = argv[i + 1];
+                printf("Analyze mode\n");
             }
             else if (strcmp(argv[i], "-directory") == 0) {
-                char *dir = argv[i+1];
+                dir = argv[i+1];
                 printf("using %s directory\n", dir);
             }
             else {
@@ -81,8 +83,58 @@ int student_client(int channel, int argc, char *argv[]) {
 
     if(analyze == 1){
         
+        //procedure to open the file
+        int in_fd;
+        int reader;
+
+        if ( (in_fd = open(analyze_str, O_RDONLY | O_SYNC, 00644)) < 0) {
+            printf("Could not open the file %s\n", analyze_str);
+            exit(1); // bash assumes a non zero code means an error
+        }
+
+        int size = lseek(in_fd, 0, SEEK_END);
+        lseek(in_fd, 0, SEEK_SET);
+        printf("size : %d\n", size);
+        char * list_cmd = malloc (size * sizeof(char));
+
+        reader = read(in_fd, list_cmd, size);
+        printf("reader : %d \n", reader);
+
+        if (reader < size) {
+            printf("Read in file %s failed\n", analyze_str);
+            exit(1); // bash assumes a non zero code means an error
+        }
+
+        //execute all the command in the file
+
+        int i = 0;
+        int j = 0;
+        while (list_cmd[i] != '\0'&& j < size){
+            while (list_cmd[i] != '\n'){
+                i++;
+            }
+            char * cmd = malloc ((i - j) * sizeof(char));
+            memcpy(cmd, list_cmd+j, i - j) ;
+            list_cmd[i] = '\n';
+            printf("End of cmd, we have : %s \n", cmd);
+            make_cmd(cmd, dir, strlen(cmd));
+            free(cmd);
+            j = i + 1;
+            i++;
+        }
+
+        //procedure to close the file
+        if (close(in_fd) < 0) {
+            printf("Could not close the file %s\n", analyze_str);
+        }
+
+        exit(0);
+        free(list_cmd);
     }
+
     if(interactive == 1){
 
     }
+
+    return 0;
 }
