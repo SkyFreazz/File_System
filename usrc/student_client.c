@@ -37,6 +37,10 @@
 #include <unistd.h>
 #include <stdlib.h>
 
+// for chdir
+#include <unistd.h> 
+#include <fcntl.h> 
+
 //include all the file we create
 #include "../uinclude/client/make_cmd.h"
 
@@ -44,6 +48,15 @@
 // here we provide an implementation related to the example, not
 // to the project... return 0 to exit or another value to restart 
 // the client.
+
+int isDir(const char* fileName)
+{
+    struct stat path;
+
+    stat(fileName, &path);
+
+    return !S_ISREG(path.st_mode);
+}
 
 int student_client(int channel, int argc, char *argv[]) {
     // Writing to a closed socket causes a SIGPIPE signal, which makes 
@@ -73,6 +86,11 @@ int student_client(int channel, int argc, char *argv[]) {
             }
             else if (strcmp(argv[i], "-directory") == 0) {
                 dir = argv[i+1];
+                if (!isDir(dir)) {
+                    fprintf(stderr, "%s is not a directory\n", dir);
+                    exit(0);
+                }
+                chdir(dir);
                 printf("using %s directory\n", dir);
             }
             else {
@@ -117,7 +135,7 @@ int student_client(int channel, int argc, char *argv[]) {
             memcpy(cmd, list_cmd+j, i - j) ;
             list_cmd[i] = '\n';
             printf("End of cmd, we have : %s \n", cmd);
-            make_cmd(cmd, dir, strlen(cmd));
+            make_cmd(cmd, channel);
             free(cmd);
             j = i + 1;
             i++;
@@ -136,7 +154,7 @@ int student_client(int channel, int argc, char *argv[]) {
         int MAXSTR = 100;
         char userStr[MAXSTR];
         while (fgets(userStr, MAXSTR, stdin) != NULL){
-            make_cmd(userStr, dir, strlen(userStr));
+            make_cmd(userStr, channel);
         }
     }
     return 0;

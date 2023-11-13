@@ -8,7 +8,7 @@
 /* for memcpy,...*/
 #include <string.h>
 
-void make_cmd (char * cmd, char * dir, int size){
+void make_cmd (char * cmd, int channel){
 
     usercommand ucmd;
     
@@ -20,6 +20,9 @@ void make_cmd (char * cmd, char * dir, int size){
     //now we search the command
     if (strcmp(ucmd.cmd, "put") == 0){
         printf("command put\n");
+        if (put_client(channel, ucmd) == 0){
+            printf("Put error \n");
+        };
     } else if (strcmp(ucmd.cmd, "rm") == 0){
         printf("command rm\n");
     } else if (strcmp(ucmd.cmd, "help") == 0){
