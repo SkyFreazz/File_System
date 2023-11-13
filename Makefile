@@ -31,8 +31,11 @@ ulib/server/rm.o: uinclude/server/rm.h usrc/server/rm.c
 ulib/server/cp.o: uinclude/server/cp.h usrc/server/cp.c
 	$(CC) -c -o $@ usrc/server/cp.c
 
-ulib/server/cat.o: uinclude/server/cp.h usrc/server/cat.c
+ulib/server/cat.o: uinclude/server/cat.h usrc/server/cat.c
 	$(CC) -c -o $@ usrc/server/cat.c
+
+ulib/client/make_cmd.o: uinclude/client/make_cmd.h usrc/client/make_cmd.c
+	$(CC) -c -o $@ usrc/client/make_cmd.c
 
 
 ulib/student_client.o: include/student_client.h usrc/student_client.c
