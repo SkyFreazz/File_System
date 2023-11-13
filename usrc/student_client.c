@@ -133,8 +133,11 @@ int student_client(int channel, int argc, char *argv[]) {
     }
 
     if(interactive == 1){
-
+        int MAXSTR = 100;
+        char userStr[MAXSTR];
+        while (fgets(userStr, MAXSTR, stdin) != NULL){
+            make_cmd(userStr, dir, strlen(userStr));
+        }
     }
-
     return 0;
 }
