@@ -136,16 +136,15 @@ int student_client(int channel, int argc, char *argv[]) {
 
         int i = 0;
         int j = 0;
+        char * cmd = malloc (size * sizeof(char));
         while (list_cmd[i] != '\0'&& j < size){
             while (list_cmd[i] != '\n'){
                 i++;
             }
-            char * cmd = malloc ((i - j) * sizeof(char));
             memcpy(cmd, list_cmd+j, i - j) ;
             list_cmd[i] = '\n';
             printf("End of cmd, we have : %s \n", cmd);
             make_cmd(cmd, channel);
-            free(cmd);
             j = i + 1;
             i++;
         }
@@ -157,6 +156,7 @@ int student_client(int channel, int argc, char *argv[]) {
 
         return 0;
         free(list_cmd);
+        free(cmd);
     }
 
     if(interactive == 1){

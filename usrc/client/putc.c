@@ -8,13 +8,18 @@
 /* for memcpy,...*/
 #include <string.h>
 
+//to open the files
+#include <fcntl.h>
+#include <unistd.h>
+#include <errno.h>
+#include <stdlib.h>
+
 int put_client (int channel, usercommand ucmd){
+    const int SIZE = 4027;
     struct edpkt pkt;
-    pkt.cmd = ucmd.cmd;
+    pkt.cmd = 1;
 
     //procedure to open the file
-
-    const int SIZE = 4027;
     int in_fd;
     int reader;
 
@@ -23,21 +28,24 @@ int put_client (int channel, usercommand ucmd){
         return 0;
     }
 
-
-    int size = lseek(in_fd, 0, SEEK_END);
+    //Search the size of the file
+    unsigned int size = lseek(in_fd, 0, SEEK_END);
     lseek(in_fd, 0, SEEK_SET);
     printf("size : %d\n", size);
 
+    //add datasize in the packet
+    memcpy(pkt.option2, &size, sizeof(unsigned int));
+
+    char* buf = malloc (SIZE * sizeof(char));
+
     if (size <= SIZE){ // we can just send one packet
         pkt.datasize = size;
-        strcpy(pkt.option1, ucmd.param1); 
-        pkt.option2 = (unsigned int) size; 
+        strcpy(pkt.option1, ucmd.param1);  
 
         //read the file
-
         reader = read(in_fd, buf, size);
         while (reader < size) { 
-            reader += read(f, buf+reader, size-reader);
+            reader += read(in_fd, buf+reader, size-reader);
             if (errno != 0) {
                 break;
             }
@@ -45,78 +53,78 @@ int put_client (int channel, usercommand ucmd){
         if (errno != 0) {
             printf("Read in file %s failed\n", ucmd.param1);
             close(in_fd);
+            free(buf);
             return 0;
         }
         
+        //add the data in the packet
+        memcpy(pkt.data, buf, reader);
+
+        //send the packet
         if (send_pkt(channel, pkt) == 0){
             printf("Send failure! \n");
             close(in_fd);
+            free(buf);
             return 0;
         }
-
+        //procedure if we have an error
         int err = recv_pkt(channel, &pkt);
         if (err != 1){
-            error = pkt.datasize;
             if (err == -2) {
                 printf("Bad packet format \n");
                 close(in_fd);
+                free(buf);
                 return 0;
             }
             else if (err == -1) {
                 printf("Cannot read\n");
                 close(in_fd);
+                free(buf);
                 return 0;
             } else {
                 printf("Connection closed \n");
                 close(in_fd);
+                free(buf);
                 return 0;
             }
-        }
-        switch (pkt.cmd){
-            case -1 : //FORMAT
-                printf("Bad format packet \n");
-                close(in_fd);
-                return 0;
-            case -3 : //EXISTS
-                printf("The file already exists \n");
-                close(in_fd);
-                return 0;
-            case -4 : //ABORT
-                printf("Command fails \n");
-                close(in_fd);
-                return 0;
-            case -5 : //QUOTA
-                printf("Command fails \n");
-                close(in_fd);
-                return 0;
         }
 
     } else { // we have to send many packets
-        while ( (readen = read(in_fd, buf, SIZE)) > 0){
-            pkt.datasize = readen;
-            strcpy(pkt.option1, ucmd.param1); 
-            pkt.option2 = (unsigned int) size;
+        while ((reader = read(in_fd, buf, SIZE)) > 0){ //read the file with a max size of 4027
+            //add the size of the data, the name of the file and the data in the packet
+            pkt.datasize = reader;
+            strcpy(pkt.option1, ucmd.param1);
+            memcpy(pkt.data, buf, reader);
 
+            //send the packet
             if (send_pkt(channel, pkt) == 0){
                 printf("Send failure! \n");
+                close(in_fd);
+                free(buf);
                 return 0;
             }
         }
 
-        if (readen < 0) {
-            printf("Read in file %s failed\n", r_file);
+        //problem to read the file -> ABORT
+        if (reader < 0) {
+            printf("Read in file %s failed\n", ucmd.param1);
             pkt.cmd = -4;
             pkt.datasize = 0;
+            //send the ABORT
             if (send_pkt(channel, pkt) == 0){
                 printf("Send failure! \n");
+                close(in_fd);
+                free(buf);
                 return 0;
             }
+            close(in_fd);
+            free(buf);
             return 0;
         }
         
     }
-
-    printf("The file has been add correctly ! \n");
+    
     close(in_fd);
-    return 1;
+    free(buf);
+    return pkt.cmd;
 }
