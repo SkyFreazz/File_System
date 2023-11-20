@@ -8,9 +8,14 @@
 /* for memcpy,...*/
 #include <string.h>
 
+//include all the file we create
+#include "../../uinclude/client/rmc.h"
+#include "../../uinclude/client/putc.h"
+
 void make_cmd (char * cmd, int channel){
 
     usercommand ucmd;
+    int err;
     
     //we check that the 
     if (parse_commandline(&ucmd, cmd) != 1){
@@ -20,11 +25,10 @@ void make_cmd (char * cmd, int channel){
     //now we search the command
     if (strcmp(ucmd.cmd, "put") == 0){
         printf("command put\n");
-        if (put_client(channel, ucmd) == 0){
-            printf("Put error \n");
-        };
+        err = put_client(channel, ucmd);
     } else if (strcmp(ucmd.cmd, "rm") == 0){
         printf("command rm\n");
+        err = rm_client(channel, ucmd);
     } else if (strcmp(ucmd.cmd, "help") == 0){
         printf("command help\n");
     } else if (strcmp(ucmd.cmd, "get") == 0){
@@ -41,5 +45,24 @@ void make_cmd (char * cmd, int channel){
         printf("command restart\n");
     } else {
         printf("No command found named : %s \n", ucmd.cmd);
+    }
+
+    //err handling
+    switch (err){
+        case -1 : //FORMAT
+            printf("Bad format packet \n");
+            break;
+        case -2 : //MISS
+            printf("File not found \n");
+            break;
+        case -3 : //EXISTS
+            printf("The file already exists \n");
+            break;
+        case -4 : //ABORT
+            printf("Command fails \n");
+            break;
+        case -5 : //QUOTA
+            printf("Command fails \n");
+            break;
     }
 }
