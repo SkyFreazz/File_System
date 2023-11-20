@@ -110,7 +110,7 @@ int student_client(int channel, int argc, char *argv[]) {
 
         if ( (in_fd = open(analyze_str, O_RDONLY | O_SYNC, 00644)) < 0) {
             printf("Could not open the file %s\n", analyze_str);
-            exit(1); // bash assumes a non zero code means an error
+            return 0;
         }
 
         int size = lseek(in_fd, 0, SEEK_END);
@@ -154,7 +154,7 @@ int student_client(int channel, int argc, char *argv[]) {
             printf("Could not close the file %s\n", analyze_str);
         }
 
-        exit(0);
+        return 0;
         free(list_cmd);
     }
 
