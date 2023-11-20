@@ -43,6 +43,7 @@
 
 //include all the file we create
 #include "../uinclude/client/make_cmd.h"
+#include "../uinclude/client/putc.h"
 
 // !! This is the function you must implement for your proje'c't
 // here we provide an implementation related to the example, not
@@ -116,11 +117,16 @@ int student_client(int channel, int argc, char *argv[]) {
         char * list_cmd = malloc (size * sizeof(char));
 
         reader = read(in_fd, list_cmd, size);
-        printf("reader : %d \n", reader);
+        while (reader < size) {
+            reader += read(f, list_cmd+reader, size-reader);
+            if (errno != 0) {
+                break;
+            }
+        }
 
-        if (reader < size) {
+        if (errno != 0) {
             printf("Read in file %s failed\n", analyze_str);
-            exit(1); // bash assumes a non zero code means an error
+            return 0;
         }
 
         //execute all the command in the file
