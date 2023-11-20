@@ -41,6 +41,7 @@ void make_cmd (char * cmd, int channel){
         printf("command cp\n");
     } else if (strcmp(ucmd.cmd, "quit") == 0 || strcmp(ucmd.cmd, "exit") == 0){
         printf("command exit\n");
+        exit(0);
     } else if (strcmp(ucmd.cmd, "restart") == 0){
         printf("command restart\n");
     } else {
