@@ -162,8 +162,10 @@ int student_client(int channel, int argc, char *argv[]) {
     if(interactive == 1){
         int MAXSTR = 100;
         char userStr[MAXSTR];
+        printf("$ ED command > ");
         while (fgets(userStr, MAXSTR, stdin) != NULL){
             make_cmd(userStr, channel);
+            printf("$ ED command > ");
         }
     }
     return 0;
