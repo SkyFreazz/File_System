@@ -32,6 +32,23 @@ void make_cmd (char * cmd, int channel){
         err = rm_client(channel, ucmd);
     } else if (strcmp(ucmd.cmd, "help") == 0){
         printf("command help\n");
+        printf("COMMANDS ARE:\n
+                \t- help (obvious meaning)\n
+                \t- quit or exit (obvious meaning)\n
+                \t- restart (reset connection and close open files)\n
+                \t- ls (lists server regular files with authorized names)\n
+                \t- put filename (copy filename on server)\n
+                \t- get filename1 filename2 (copy server's filename1 to client's filename2)\n
+                \t- cp filename1 filename2 (copy server's filename1 to server's filename2)\n
+                \t- cat filename1 nb (print nb lines of server's filename to screen)\n
+                \t- rm filename (remove server's filename)\n
+
+            COMMAND CONSTRAINTS:\n
+                \t- A file name must not be longer than 31 characters. It must start with a character between 'a' and 'z' or 'A' and 'Z'. 
+                    Then, it can contain only alphanumerical characters, and '_' and '.'\n
+                \t- file size must not be greater than 4294967295\n
+                \t- cat does not accept more than 1000 lines\n
+                \t- overwriting file is forbidden and causes an error\n")
     } else if (strcmp(ucmd.cmd, "get") == 0){
         printf("command get\n");
     } else if (strcmp(ucmd.cmd, "ls") == 0){
