@@ -45,6 +45,8 @@
 #include "../uinclude/client/make_cmd.h"
 #include "../uinclude/client/putc.h"
 
+#include <sys/stat.h>
+
 // !! This is the function you must implement for your proje'c't
 // here we provide an implementation related to the example, not
 // to the project... return 0 to exit or another value to restart 
