@@ -11,7 +11,7 @@
 
 int rm_client(int channel, usercommand ucmd){
     struct edpkt tosend;
-    tosend.cmd = '2';
+    tosend.cmd = 2;
     memcpy(tosend.option1, ucmd.param1, strlen(ucmd.param1));
     send_pkt(channel, tosend);
     return 0;
