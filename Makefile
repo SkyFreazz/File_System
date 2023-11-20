@@ -31,6 +31,9 @@ ulib/server/rm.o: uinclude/server/rm.h usrc/server/rm.c
 ulib/server/cp.o: uinclude/server/cp.h usrc/server/cp.c
 	$(CC) -c -o $@ usrc/server/cp.c
 
+ulib/server/ls.o: uinclude/server/ls.h usrc/server/ls.c
+	$(CC) -c -o $@ usrc/server/ls.c
+
 ulib/server/cat.o: uinclude/server/cat.h usrc/server/cat.c
 	$(CC) -c -o $@ usrc/server/cat.c
 
@@ -40,7 +43,7 @@ ulib/client/make_cmd.o: uinclude/client/make_cmd.h usrc/client/make_cmd.c
 ulib/client/rmc.o: uinclude/client/rmc.h usrc/client/rmc.c
 	$(CC) -c -o $@ usrc/client/rmc.c
 
-ulib/client/rmc.o: uinclude/client/putc.h usrc/client/putc.c
+ulib/client/putc.o: uinclude/client/putc.h usrc/client/putc.c
 	$(CC) -c -o $@ usrc/client/putc.c
 
 ulib/student_client.o: include/student_client.h usrc/student_client.c
@@ -53,8 +56,8 @@ bin/EDclient/client: lib/nettools.o lib/utilities.o ulib/student_client.o ulib/c
 	$(CC) -o $@ lib/nettools.o lib/utilities.o ulib/student_client.o ulib/communication.o lib/client.o ulib/client/make_cmd.o ulib/client/rmc.o ulib/client/putc.o
 	ln -f $@ bin/
 
-bin/EDserver/server: lib/nettools.o ulib/student_server.o ulib/communication.o ulib/server/put.o ulib/server/rm.o ulib/server/cp.o ulib/server/cat.o lib/server.o
-	$(CC) -o $@ lib/nettools.o ulib/student_server.o ulib/communication.o lib/server.o ulib/server/rm.o ulib/server/cp.o ulib/server/cat.o ulib/server/put.o
+bin/EDserver/server: lib/nettools.o ulib/student_server.o ulib/communication.o ulib/server/put.o ulib/server/rm.o ulib/server/cp.o ulib/server/cat.o lib/server.o ulib/server/ls.o
+	$(CC) -o $@ lib/nettools.o ulib/student_server.o ulib/communication.o lib/server.o ulib/server/rm.o ulib/server/cp.o ulib/server/cat.o ulib/server/put.o ulib/server/ls.o
 	ln -f $@ bin/
 
 clean:
