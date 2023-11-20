@@ -35,6 +35,7 @@
 //to open the files
 #include <fcntl.h>
 #include <unistd.h>
+#include <errno.h>
 #include <stdlib.h>
 
 // for chdir
@@ -120,7 +121,7 @@ int student_client(int channel, int argc, char *argv[]) {
 
         reader = read(in_fd, list_cmd, size);
         while (reader < size) {
-            reader += read(f, list_cmd+reader, size-reader);
+            reader += read(in_fd, list_cmd+reader, size-reader);
             if (errno != 0) {
                 break;
             }
