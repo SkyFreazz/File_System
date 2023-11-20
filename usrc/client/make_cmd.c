@@ -7,6 +7,7 @@
 #include <stdio.h>
 /* for memcpy,...*/
 #include <string.h>
+#include <stdlib.h>
 
 //include all the file we create
 #include "../../uinclude/client/rmc.h"
