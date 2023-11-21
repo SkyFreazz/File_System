@@ -43,6 +43,11 @@ int ls(int channel, struct edpkt cmd){
             close(f);
         }
     }
+    if (nb==0){ // If the directory is empty
+        response.datasize=0;
+        *response.option1=1;
+        send_pkt(channel,response);
+    }
     nb-=1; //We don't count the last comma implemented
     unsigned int np=nb/4027; // np is the number of packet
     if (nb%4027 !=0)
@@ -50,6 +55,7 @@ int ls(int channel, struct edpkt cmd){
     memcpy(response.option1,&np,sizeof(unsigned int));
     char *buf=response.data;
     int n_wrt=nb;
+    response.datasize=4027;
     int k=0; // it's the cursor of our data response
     int diff=0; // if the data is too long for the packet, we determine the rest bytes we can send with this packet
     seekdir(dir,0); // reset the cursor for dir
