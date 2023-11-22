@@ -31,6 +31,9 @@ ulib/server/rm.o: uinclude/server/rm.h usrc/server/rm.c
 ulib/server/cp.o: uinclude/server/cp.h usrc/server/cp.c
 	$(CC) -c -o $@ usrc/server/cp.c
 
+ulib/server/get.o: uinclude/server/cp.h usrc/server/get.c
+	$(CC) -c -o $@ usrc/server/get.c
+
 ulib/server/ls.o: uinclude/server/ls.h usrc/server/ls.c
 	$(CC) -c -o $@ usrc/server/ls.c
 
@@ -56,8 +59,8 @@ bin/EDclient/client: lib/nettools.o lib/utilities.o ulib/student_client.o ulib/c
 	$(CC) -o $@ lib/nettools.o lib/utilities.o ulib/student_client.o ulib/communication.o lib/client.o ulib/client/make_cmd.o ulib/client/rmc.o ulib/client/putc.o
 	ln -f $@ bin/
 
-bin/EDserver/server: lib/nettools.o ulib/student_server.o ulib/communication.o ulib/server/put.o ulib/server/rm.o ulib/server/cp.o ulib/server/cat.o lib/server.o ulib/server/ls.o
-	$(CC) -o $@ lib/nettools.o ulib/student_server.o ulib/communication.o lib/server.o ulib/server/rm.o ulib/server/cp.o ulib/server/cat.o ulib/server/put.o ulib/server/ls.o
+bin/EDserver/server: lib/nettools.o ulib/student_server.o ulib/communication.o ulib/server/put.o ulib/server/rm.o ulib/server/cp.o ulib/server/cat.o ulib/server/get.o lib/server.o ulib/server/ls.o
+	$(CC) -o $@ lib/nettools.o ulib/student_server.o ulib/communication.o lib/server.o ulib/server/rm.o ulib/server/cp.o ulib/server/cat.o ulib/server/get.o ulib/server/put.o ulib/server/ls.o
 	ln -f $@ bin/
 
 clean:

@@ -8,6 +8,7 @@
 #include "../uinclude/server/cp.h"
 #include "../uinclude/server/cat.h"
 #include "../uinclude/server/ls.h"
+#include "../uinclude/server/get.h"
 
 /* for printf,...*/
 #include <stdio.h>
@@ -145,6 +146,7 @@ void student_server(int channel, int argc, char *argv[]) {
                 break;
             case 3:
                 printf("get command\n");
+                err = get(channel,cmd);
                 break;
             case 4:
                 printf("ls command\n");
