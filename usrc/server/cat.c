@@ -8,21 +8,20 @@
 #include "../../uinclude/communication.h"
 
 
-extern unsigned long quotasize;
-extern unsigned long quotanumber;
-extern unsigned long dirsize;
-extern unsigned long dirnumber;
-
 int cat_server(int channel, struct edpkt cmd) {
     struct edpkt response;
     response.datasize = 0;
 
     char *filename = cmd.option1;
+
+    //n contains the number of lines to send
     unsigned int n = *(unsigned int*)cmd.option2;
 
+    //open the file to read
     int f = open(filename, O_RDONLY);
     if (f == -1) {
         if (errno == ENOENT) {
+            //check if the file exist
             response.cmd = -2;
             send_pkt(channel, response);
             return 1;
@@ -41,6 +40,7 @@ int cat_server(int channel, struct edpkt cmd) {
     //number of bytes that needs to be send
     unsigned int nb = 0;
 
+    /*this block of code is used to determine the number of packets needed*/
     //buffer of 4096 bytes to store the content of the file
     char *buf = malloc(4096 * sizeof(char)); 
     int nread;
@@ -59,7 +59,12 @@ int cat_server(int channel, struct edpkt cmd) {
         nb+=nread; 
     }
     end:
-    unsigned int np = nb/4027 + 1; //number of packets to send
+    free(buf);
+    unsigned int np = nb/4027 ; //number of packets to send
+    //check if we need a last packet
+    if (nb%4027 != 0) {
+        np += 1;
+    }
     response.cmd = 5;
 
     //put the number of packets in the option1 field of the response
@@ -70,14 +75,16 @@ int cat_server(int channel, struct edpkt cmd) {
     unsigned int sent_bytes=0;
     errno = 0;
 
+    //using response.data as a buffer
+    char *data = response.data;
     //number of packets sent
     int sp = 0;
     int toread;
     while (sp < np) {
-        toread = sp == np-1 ? nb%4027 : 4027;
-        nread = read(f, buf, toread);
+        toread = sp == np-1 ? nb%4027 : 4027; //number of bytes to read
+        nread = read(f, data, toread);
         while (nread < toread) {
-            nread += read(f, buf+nread, toread-nread);
+            nread += read(f, data+nread, toread-nread);
             if (errno != 0) {
                 break;
             }
@@ -89,12 +96,10 @@ int cat_server(int channel, struct edpkt cmd) {
             return 0;
         }
         response.datasize = nread;
-        memcpy(response.data, buf, nread);
         send_pkt(channel, response);
         sent_bytes += nread;
         sp += 1;
     }
-    free(buf);
     close(f);
     return 1;
 }
