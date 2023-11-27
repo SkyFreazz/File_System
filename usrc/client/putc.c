@@ -92,6 +92,28 @@ int put_client (int channel, usercommand ucmd){
     } else { // we have to send many packets
         while ((reader = read(in_fd, buf, SIZE)) > 0){ //read the file with a max size of 4027
             //add the size of the data, the name of the file and the data in the packet
+            while (reader < size) { 
+                reader += read(in_fd, buf+reader, size-reader);
+                if (errno != 0) {
+                    break;
+                }
+            }
+            if (errno != 0) {
+                printf("Read in file %s failed\n", ucmd.param1);
+                pkt.cmd = -4;
+                pkt.datasize = 0;
+                //send the ABORT
+                if (send_pkt(channel, pkt) == 0){
+                    printf("Send failure! \n");
+                }
+                close(in_fd);
+                free(buf);
+                return 0;
+            }
+                close(in_fd);
+                free(buf);
+                return 0;
+        }
             pkt.datasize = reader;
             strcpy(pkt.option1, ucmd.param1);
             memcpy(pkt.data, buf, reader);
@@ -103,7 +125,6 @@ int put_client (int channel, usercommand ucmd){
                 free(buf);
                 return 0;
             }
-        }
 
         //problem to read the file -> ABORT
         if (reader < 0) {
@@ -117,9 +138,6 @@ int put_client (int channel, usercommand ucmd){
                 free(buf);
                 return 0;
             }
-            close(in_fd);
-            free(buf);
-            return 0;
         }
         
     }

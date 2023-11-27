@@ -1,0 +1,17 @@
+// INCLUDES
+/* to use the provided parse_commandline function. */
+#include "../../include/utilities.h"
+/* user defined library for sending and receiving packets */
+#include "../../uinclude/communication.h"
+/* for stdin,...*/
+#include <stdio.h>
+/* for memcpy,...*/
+#include <string.h>
+#include "../../uinclude/communication.h"
+
+int cp_client(int channel, usercommand ucmd){
+    struct edpkt tosend;
+    tosend.cmd = 1;
+    memcpy(tosend.option1, ucmd.param1, strlen(ucmd.param1));
+    return send_pkt(channel, tosend);
+}
