@@ -144,7 +144,10 @@ int student_client(int channel, int argc, char *argv[]) {
             memcpy(cmd, list_cmd+j, i - j) ;
             list_cmd[i] = '\n';
             printf("End of cmd, we have : %s \n", cmd);
-            make_cmd(cmd, channel);
+            int ret =  make_cmd(cmd, channel);
+            if (ret == 0 || ret == 1){
+                return ret;
+            }
             j = i + 1;
             i++;
         }
@@ -164,7 +167,10 @@ int student_client(int channel, int argc, char *argv[]) {
         char userStr[MAXSTR];
         printf("$ ED command > ");
         while (fgets(userStr, MAXSTR, stdin) != NULL){
-            make_cmd(userStr, channel);
+            int ret = make_cmd(userStr, channel);
+            if (ret == 0 || ret == 1){
+                return ret;
+            }
             printf("$ ED command > ");
         }
     }

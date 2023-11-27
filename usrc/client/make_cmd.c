@@ -13,7 +13,7 @@
 #include "../../uinclude/client/rmc.h"
 #include "../../uinclude/client/putc.h"
 
-void make_cmd (char * cmd, int channel){
+int make_cmd (char * cmd, int channel){
 
     usercommand ucmd;
     int err;
@@ -27,9 +27,11 @@ void make_cmd (char * cmd, int channel){
     if (strcmp(ucmd.cmd, "put") == 0){
         printf("command put\n");
         err = put_client(channel, ucmd);
+        return 2;
     } else if (strcmp(ucmd.cmd, "rm") == 0){
         printf("command rm\n");
         err = rm_client(channel, ucmd);
+        return 2;
     } else if (strcmp(ucmd.cmd, "help") == 0){
         printf("command help\n");
         printf("COMMANDS ARE:\n\
@@ -47,21 +49,28 @@ COMMAND CONSTRAINTS:\n\
     - file size must not be greater than 4294967295\n\
     - cat does not accept more than 1000 lines\n\
     - overwriting file is forbidden and causes an error\n");
+        return 2;
     } else if (strcmp(ucmd.cmd, "get") == 0){
         printf("command get\n");
+        return 2;
     } else if (strcmp(ucmd.cmd, "ls") == 0){
         printf("command ls\n");
+        return 2;
     } else if (strcmp(ucmd.cmd, "cat") == 0){
         printf("command cat\n");
+        return 2;
     } else if (strcmp(ucmd.cmd, "cp") == 0){
         printf("command cp\n");
+        return 2;
     } else if (strcmp(ucmd.cmd, "quit") == 0 || strcmp(ucmd.cmd, "exit") == 0){
         printf("command exit\n");
-        exit(0);
+        return 0;
     } else if (strcmp(ucmd.cmd, "restart") == 0){
         printf("command restart\n");
+        return 1;
     } else {
         printf("No command found named : %s \n", ucmd.cmd);
+        return 2;
     }
 
     //err handling
