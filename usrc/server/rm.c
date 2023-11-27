@@ -13,7 +13,8 @@ extern unsigned long dirnumber;
 int rm(int channel, struct edpkt cmd){
     struct edpkt response;
     response.datasize = 0;
-    int f = open(cmd.option1, O_RDONLY);
+
+    int f = open(cmd.option1, O_RDONLY); // open the file
     if (f == -1) {
         if (errno == ENOENT)  {
             response.cmd = -2;
@@ -28,18 +29,21 @@ int rm(int channel, struct edpkt cmd){
             return 0;
         }
     }
-    int filesize = lseek(f, 0, SEEK_END);
+
+    int filesize = lseek(f, 0, SEEK_END); // size of file
     close(f);
-    if (remove(cmd.option1)==0){
+
+    if (remove(cmd.option1)==0){ 
         printf("The file %s has been successfully deleted",cmd.option1);
         response.cmd=0;
-        dirnumber-=1;
-        dirsize-=filesize;
+        dirnumber-=1; // We have one more place for a file
+        dirsize-=filesize; // We retake the size of our last file
     }
     else{
         printf("Command fails");
         response.cmd=-4;
     }
+    
     send_pkt(channel, response);
     return 0;
 }
