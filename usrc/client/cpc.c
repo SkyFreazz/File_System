@@ -12,9 +12,10 @@
 int cp_client(int channel, usercommand ucmd){
     struct edpkt tosend;
     tosend.cmd = 6;
-    printf("%s\n", ucmd.param1);
-    printf("%s\n", ucmd.param2);
-    memcpy(tosend.option1, ucmd.param1, strlen(ucmd.param1));
-    memcpy(tosend.option2, ucmd.param2, strlen(ucmd.param2));
-    return send_pkt(channel, tosend);
+    memcpy(tosend.option1, ucmd.param1, strlen(ucmd.param1)+1);
+    memcpy(tosend.option2, ucmd.param2, strlen(ucmd.param2)+1);
+    send_pkt(channel, tosend);
+    struct edpkt r;
+    recv_pkt(channel, &r);
+    return r.cmd;
 }
