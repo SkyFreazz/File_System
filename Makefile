@@ -46,7 +46,7 @@ ulib/client/make_cmd.o: uinclude/client/make_cmd.h usrc/client/make_cmd.c
 ulib/client/rmc.o: uinclude/client/rmc.h usrc/client/rmc.c
 	$(CC) -c -o $@ usrc/client/rmc.c
 
-ulib/client/rmc.o: uinclude/client/cpc.h usrc/client/cpc.c
+ulib/client/cpc.o: uinclude/client/cpc.h usrc/client/cpc.c
 	$(CC) -c -o $@ usrc/client/cpc.c
 
 ulib/client/putc.o: uinclude/client/putc.h usrc/client/putc.c
