@@ -13,6 +13,7 @@
 #include "../../uinclude/client/rmc.h"
 #include "../../uinclude/client/putc.h"
 #include "../../uinclude/client/cpc.h"
+#include "../../uinclude/client/getc.h"
 
 int make_cmd(char *cmd, int channel)
 {
@@ -60,6 +61,7 @@ COMMAND CONSTRAINTS:\n\
     else if (strcmp(ucmd.cmd, "get") == 0)
     {
         printf("command get\n");
+        err = get_client(channel, ucmd);
     }
     else if (strcmp(ucmd.cmd, "ls") == 0)
     {
