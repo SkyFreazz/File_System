@@ -18,7 +18,9 @@ int put_client(int channel, usercommand ucmd)
 {
     const int SIZE = 4027;
     struct edpkt pkt;
+    struct edpkt resp_pkt;
     pkt.cmd = 1;
+    strcpy(pkt.option1, ucmd.param1);
 
     // procedure to open the file
     int in_fd;
@@ -26,14 +28,13 @@ int put_client(int channel, usercommand ucmd)
 
     if ((in_fd = open(ucmd.param1, O_RDONLY | O_SYNC, 00644)) < 0)
     {
-        printf("Could not open the file %s\n", ucmd.param1);
+        fprintf(stderr, "Could not open the file %s\n", ucmd.param1);
         return 0;
     }
 
     // Search the size of the file
     unsigned int size = lseek(in_fd, 0, SEEK_END);
     lseek(in_fd, 0, SEEK_SET);
-    printf("size : %d\n", size);
 
     // add datasize in the packet
     memcpy(pkt.option2, &size, sizeof(unsigned int));
@@ -43,7 +44,6 @@ int put_client(int channel, usercommand ucmd)
     if (size <= SIZE)
     { // we can just send one packet
         pkt.datasize = size;
-        strcpy(pkt.option1, ucmd.param1);
 
         // read the file
         reader = read(in_fd, buf, size);
@@ -57,7 +57,7 @@ int put_client(int channel, usercommand ucmd)
         }
         if (errno != 0)
         {
-            printf("Read in file %s failed\n", ucmd.param1);
+            fprintf(stderr, "Read in file %s failed\n", ucmd.param1);
             close(in_fd);
             free(buf);
             return 0;
@@ -69,13 +69,86 @@ int put_client(int channel, usercommand ucmd)
         // send the packet
         if (send_pkt(channel, pkt) == 0)
         {
-            printf("Send failure! \n");
+            fprintf(stderr, "Send failure! \n");
             close(in_fd);
             free(buf);
             return 0;
         }
         // procedure if we have an error
-        int err = recv_pkt(channel, &pkt);
+        int err = recv_pkt(channel, &resp_pkt);
+        if (err != 1)
+        {
+            if (err == -2)
+            {
+                fprintf(stderr, "Bad packet format \n");
+                close(in_fd);
+                free(buf);
+                return 0;
+            }
+            else if (err == -1)
+            {
+                fprintf(stderr, "Cannot read\n");
+                close(in_fd);
+                free(buf);
+                return 0;
+            }
+            else
+            {
+                fprintf(stderr, "Connection closed\n");
+                close(in_fd);
+                free(buf);
+                return 0;
+            }
+        }
+        if (resp_pkt.cmd != 0)
+        {
+            return resp_pkt.cmd;
+        }
+    }
+    else
+    { // we have to send many packets
+        unsigned int remain = size;
+
+        // procedure to send the first packet
+        reader = read(in_fd, buf, SIZE);
+        while (reader < SIZE && reader < remain)
+        {
+            reader += read(in_fd, buf + reader, SIZE - reader);
+            if (errno != 0)
+            {
+                break;
+            }
+        }
+        if (errno != 0)
+        {
+            printf("Read in file %s failed\n", ucmd.param1);
+            pkt.cmd = -4;
+            pkt.datasize = 0;
+            // send the ABORT
+            if (send_pkt(channel, pkt) == 0)
+            {
+                printf("Send failure! \n");
+            }
+            close(in_fd);
+            free(buf);
+            return 0;
+        }
+
+        remain -= reader;
+        pkt.datasize = reader;
+        memcpy(pkt.data, buf, reader);
+
+        // send the first packet
+        if (send_pkt(channel, pkt) == 0)
+        {
+            printf("Send failure! \n");
+            close(in_fd);
+            free(buf);
+            return 0;
+        }
+
+        // received the answer of the first server
+        int err = recv_pkt(channel, &resp_pkt);
         if (err != 1)
         {
             if (err == -2)
@@ -94,20 +167,18 @@ int put_client(int channel, usercommand ucmd)
             }
             else
             {
-                printf("Connection closed \n");
+                printf("Connection closed.\n");
                 close(in_fd);
                 free(buf);
                 return 0;
             }
         }
-        if (pkt.cmd != 0)
+        if (resp_pkt.cmd != 0)
         {
-            return pkt.cmd;
+            return resp_pkt.cmd;
         }
-    }
-    else
-    { // we have to send many packets
-        unsigned int remain = size;
+
+        // No problem -> we send the other packets
         while ((reader = read(in_fd, buf, SIZE)) > 0)
         { // read the file with a max size of 4027
             // add the size of the data, the name of the file and the data in the packet
@@ -136,7 +207,6 @@ int put_client(int channel, usercommand ucmd)
 
             remain -= reader;
             pkt.datasize = reader;
-            strcpy(pkt.option1, ucmd.param1);
             memcpy(pkt.data, buf, reader);
 
             // send the packet
@@ -146,37 +216,6 @@ int put_client(int channel, usercommand ucmd)
                 close(in_fd);
                 free(buf);
                 return 0;
-            }
-
-            // received the answer of the server
-            int err = recv_pkt(channel, &pkt);
-            if (err != 1)
-            {
-                if (err == -2)
-                {
-                    printf("Bad packet format \n");
-                    close(in_fd);
-                    free(buf);
-                    return 0;
-                }
-                else if (err == -1)
-                {
-                    printf("Cannot read\n");
-                    close(in_fd);
-                    free(buf);
-                    return 0;
-                }
-                else
-                {
-                    printf("Connection closed \n");
-                    close(in_fd);
-                    free(buf);
-                    return 0;
-                }
-            }
-            if (pkt.cmd != 0)
-            {
-                return pkt.cmd;
             }
         }
 
@@ -195,8 +234,39 @@ int put_client(int channel, usercommand ucmd)
                 return 0;
             }
         }
+
+        // received the answer of the first server
+        err = recv_pkt(channel, &resp_pkt);
+        if (err != 1)
+        {
+            if (err == -2)
+            {
+                printf("Bad packet format \n");
+                close(in_fd);
+                free(buf);
+                return 0;
+            }
+            else if (err == -1)
+            {
+                printf("Cannot read\n");
+                close(in_fd);
+                free(buf);
+                return 0;
+            }
+            else
+            {
+                printf("Connection closed.\n");
+                close(in_fd);
+                free(buf);
+                return 0;
+            }
+        }
+        if (resp_pkt.cmd != 0)
+        {
+            return resp_pkt.cmd;
+        }
     }
     close(in_fd);
     free(buf);
-    return pkt.cmd;
+    return resp_pkt.cmd;
 }
