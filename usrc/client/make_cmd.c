@@ -12,6 +12,7 @@
 //include all the file we create
 #include "../../uinclude/client/rmc.h"
 #include "../../uinclude/client/putc.h"
+#include "../../uinclude/client/cpc.h"
 
 int make_cmd (char * cmd, int channel){
 
@@ -61,7 +62,8 @@ COMMAND CONSTRAINTS:\n\
         return 2;
     } else if (strcmp(ucmd.cmd, "cp") == 0){
         printf("command cp\n");
-        return 2;
+        err = cp_client(channel, ucmd);
+        return err;
     } else if (strcmp(ucmd.cmd, "quit") == 0 || strcmp(ucmd.cmd, "exit") == 0){
         printf("command exit\n");
         return 0;
