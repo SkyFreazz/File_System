@@ -49,6 +49,9 @@ ulib/client/rmc.o: uinclude/client/rmc.h usrc/client/rmc.c
 ulib/client/getc.o: uinclude/client/getc.h usrc/client/getc.c
 	$(CC) -c -o $@ usrc/client/getc.c
 
+ulib/client/lsc.o: uinclude/client/lsc.h usrc/client/lsc.c
+	$(CC) -c -o $@ usrc/client/lsc.c
+
 ulib/client/cpc.o: uinclude/client/cpc.h usrc/client/cpc.c
 	$(CC) -c -o $@ usrc/client/cpc.c
 
@@ -61,8 +64,8 @@ ulib/student_client.o: include/student_client.h usrc/student_client.c
 ulib/student_server.o: include/student_server.h usrc/student_server.c
 	$(CC) -c -o $@ usrc/student_server.c
 
-bin/EDclient/client: lib/nettools.o lib/utilities.o ulib/student_client.o ulib/communication.o lib/client.o ulib/client/make_cmd.o ulib/client/rmc.o ulib/client/putc.o ulib/client/cpc.o ulib/client/getc.o
-	$(CC) -o $@ lib/nettools.o lib/utilities.o ulib/student_client.o ulib/communication.o lib/client.o ulib/client/make_cmd.o ulib/client/rmc.o ulib/client/putc.o ulib/client/cpc.o ulib/client/getc.o
+bin/EDclient/client: lib/nettools.o lib/utilities.o ulib/student_client.o ulib/communication.o lib/client.o ulib/client/make_cmd.o ulib/client/rmc.o ulib/client/putc.o ulib/client/cpc.o ulib/client/getc.o ulib/client/lsc.o
+	$(CC) -o $@ lib/nettools.o lib/utilities.o ulib/student_client.o ulib/communication.o lib/client.o ulib/client/make_cmd.o ulib/client/rmc.o ulib/client/putc.o ulib/client/cpc.o ulib/client/getc.o ulib/client/lsc.o
 	ln -f $@ bin/
 
 bin/EDserver/server: lib/nettools.o ulib/student_server.o ulib/communication.o ulib/server/put.o ulib/server/rm.o ulib/server/cp.o ulib/server/cat.o ulib/server/get.o lib/server.o ulib/server/ls.o
