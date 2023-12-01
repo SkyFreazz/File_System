@@ -17,7 +17,9 @@ int ls_client(int channel, usercommand ucmd){
     
     struct edpkt r;
     int pkt_number = -1;
-    char** s;
+    int MAXDATASIZE = 4027;
+    char* s;
+    int c = 0; // next position available
 
     for(int i = 0; i < pkt_number | pkt_number == -1; i++){
         recv_pkt(channel, &r);
@@ -29,14 +31,38 @@ int ls_client(int channel, usercommand ucmd){
         if (pkt_number == -1){
             // to set the number of packets to get
             pkt_number = r.option1;
+
+            s = (char*) malloc(sizeof(char) * MAXDATASIZE * pkt_number)
         }
 
-
-
+        memcpy(s[c], r.data, r.datasize);
+        c += r.datasize + 1;
     }
-    */
-   printf("WIP\n");
-   return -10;
-}
 
-// int sort_dir(char *lsstring);
+    s[c] = '\0';
+    c += 1;
+
+    if (!sort_dir(s)){
+        // wrong format for s
+        return -4;
+    }
+
+    int comma = 0
+    for{int i = 0; i < c; i++}{
+        if(s[i] == ','){
+            if(comma == 0){
+                printf("        ");
+            } else {
+                printf("\n");
+            }
+        } else {
+            printf("%c", s[i]);
+        }
+    }
+
+    free(s);
+
+    */
+    printf("WIP\n");
+    return -10;
+}
