@@ -26,7 +26,7 @@ int put_client(int channel, usercommand ucmd)
     int in_fd;
     int reader;
 
-    if ((in_fd = open(ucmd.param1, O_RDONLY | O_SYNC, 00644)) < 0)
+    if ((in_fd = open(ucmd.param1, O_RDONLY)) < 0)
     {
         fprintf(stderr, "Could not open the file %s\n", ucmd.param1);
         return -2;
@@ -40,7 +40,7 @@ int put_client(int channel, usercommand ucmd)
     memcpy(pkt.option2, &size, sizeof(unsigned int));
 
     char *buf = malloc(SIZE * sizeof(char));
-
+    errno=0;
     if (size <= SIZE)
     { // we can just send one packet
         pkt.datasize = size;
@@ -82,7 +82,7 @@ int put_client(int channel, usercommand ucmd)
             {
                 close(in_fd);
                 free(buf);
-                return -1;
+                return -7;
             }
             else if (err == -1)
             {

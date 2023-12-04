@@ -22,6 +22,7 @@ int write_until_amount(char *buf, int amount_to_write, int f) {
 int get_client (int channel, usercommand ucmd){
     struct edpkt tosend;
     tosend.cmd = 3;
+    tosend.datasize = 0;
     memcpy(tosend.option1, ucmd.param1, strlen(ucmd.param1)+1);
     send_pkt(channel, tosend);
     struct edpkt r;
@@ -42,7 +43,7 @@ int get_client (int channel, usercommand ucmd){
         return -3;
     }
 
-    f = open(filename, O_WRONLY | O_CREAT);
+    f = open(filename, O_WRONLY | O_CREAT, 0777);
     if (filesize <= 4027) {
         //handle one packet file
         write_until_amount(r.data, filesize, f);

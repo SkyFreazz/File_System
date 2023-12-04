@@ -152,7 +152,7 @@ int student_client(int channel, int argc, char *argv[])
                 i++;
             }
             memcpy(cmd, list_cmd + j, i - j);
-            list_cmd[i] = '\n';
+            cmd[i-j] = '\0';
             int ret = make_cmd(cmd, channel);
             if (ret == 0 || ret == 1)
             {
