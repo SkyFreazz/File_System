@@ -32,9 +32,9 @@ test:
 		cp $(DIR)/reset/EDclient/* $(DIR)/tests/client/$$(basename $$t)/; \
 		cp $(DIR)/reset/EDserver/* $(DIR)/tests/server/$$(basename $$t)/; \
 		cd $(DIR)/bin/EDserver&& \
-		(./server -directory $(DIR)/tests/server/$$(basename $$t)/ -p -quotasize 200000 -quotanumber 8 >> $(DIR)/tests/Tests.log 2>&1 & sleep 0.01) >> $(DIR)/tests/Debug.txt 2>&1; \
+		(./server -directory $(DIR)/tests/server/$$(basename $$t)/ -quotasize 200000 -quotanumber 8 >> $(DIR)/tests/Tests.log 2>&1 & sleep 0.01) >> $(DIR)/tests/Debug.txt 2>&1; \
 		cd $(DIR)/bin/EDclient&& \
-		(./client 127.0.0.1 49152 -p -directory $(DIR)/tests/client/$$(basename $$t)/ -analyze $(DIR)/tests/$$(basename $$t) > $(DIR)/tests/results/$$(basename $$t) 2>>$(DIR)/tests/Tests.log) >> $(DIR)/tests/Debug.txt 2>&1; \
+		(./client 127.0.0.1 49152 -directory $(DIR)/tests/client/$$(basename $$t)/ -analyze $(DIR)/tests/$$(basename $$t) > $(DIR)/tests/results/$$(basename $$t) 2>>$(DIR)/tests/Tests.log) >> $(DIR)/tests/Debug.txt 2>&1; \
 		ls $(DIR)/tests/client/$$(basename $$t) > $(DIR)/tests/results/$$(basename $$t)_dirs; \
 		ls $(DIR)/tests/server/$$(basename $$t) >> $(DIR)/tests/results/$$(basename $$t)_dirs; \
 		if diff -q $(DIR)/tests/golden/$$(basename $$t) $(DIR)/tests/results/$$(basename $$t) > /dev/null; then \
@@ -66,9 +66,9 @@ test:
 		cp $(DIR)/reset/EDclient/* $(DIR)/tests/client/$$(basename $$t)/; \
 		cp $(DIR)/reset/EDserver/* $(DIR)/tests/server/$$(basename $$t)/; \
 		cd $(DIR)/tools&& \
-		(./server -directory $(DIR)/tests/server/$$(basename $$t)/ -p -quotasize 200000 -quotanumber 8 >> $(DIR)/tests/Tests.log 2>&1 & sleep 0.01) >> $(DIR)/tests/Debug.txt 2>&1; \
+		(./server -directory $(DIR)/tests/server/$$(basename $$t)/ -quotasize 200000 -quotanumber 8 >> $(DIR)/tests/Tests.log 2>&1 & sleep 0.01) >> $(DIR)/tests/Debug.txt 2>&1; \
 		cd $(DIR)/bin/EDclient&& \
-		(./client 127.0.0.1 49152 -p -directory $(DIR)/tests/client/$$(basename $$t)/ -analyze $(DIR)/tests/$$(basename $$t) > $(DIR)/tests/results/$$(basename $$t) 2>>$(DIR)/tests/Tests.log) >> $(DIR)/tests/Debug.txt 2>&1; \
+		(./client 127.0.0.1 49152 -directory $(DIR)/tests/client/$$(basename $$t)/ -analyze $(DIR)/tests/$$(basename $$t) > $(DIR)/tests/results/$$(basename $$t) 2>>$(DIR)/tests/Tests.log) >> $(DIR)/tests/Debug.txt 2>&1; \
 		ls $(DIR)/tests/client/$$(basename $$t) > $(DIR)/tests/results/$$(basename $$t)_dirs; \
 		ls $(DIR)/tests/server/$$(basename $$t) >> $(DIR)/tests/results/$$(basename $$t)_dirs; \
 		if diff -q $(DIR)/tests/golden/$$(basename $$t) $(DIR)/tests/results/$$(basename $$t) > /dev/null; then \
@@ -100,9 +100,9 @@ test:
 		cp $(DIR)/reset/EDclient/* $(DIR)/tests/client/$$(basename $$t)/; \
 		cp $(DIR)/reset/EDserver/* $(DIR)/tests/server/$$(basename $$t)/; \
 		cd $(DIR)/bin/EDserver&& \
-		(./server -directory $(DIR)/tests/server/$$(basename $$t)/ -p -quotasize 200000 -quotanumber 8 >> $(DIR)/tests/Tests.log 2>&1 & sleep 0.01) >> $(DIR)/tests/Debug.txt 2>&1; \
+		(./server -directory $(DIR)/tests/server/$$(basename $$t)/ -quotasize 200000 -quotanumber 8 >> $(DIR)/tests/Tests.log 2>&1 & sleep 0.01) >> $(DIR)/tests/Debug.txt 2>&1; \
 		cd $(DIR)/tools&& \
-		(./client 127.0.0.1 49152 -p -directory $(DIR)/tests/client/$$(basename $$t)/ -analyze $(DIR)/tests/$$(basename $$t) > $(DIR)/tests/results/$$(basename $$t) 2>>$(DIR)/tests/Tests.log) >> $(DIR)/tests/Debug.txt 2>&1; \
+		(./client 127.0.0.1 49152 -directory $(DIR)/tests/client/$$(basename $$t)/ -analyze $(DIR)/tests/$$(basename $$t) > $(DIR)/tests/results/$$(basename $$t) 2>>$(DIR)/tests/Tests.log) >> $(DIR)/tests/Debug.txt 2>&1; \
 		ls $(DIR)/tests/client/$$(basename $$t) > $(DIR)/tests/results/$$(basename $$t)_dirs; \
 		ls $(DIR)/tests/server/$$(basename $$t) >> $(DIR)/tests/results/$$(basename $$t)_dirs; \
 		if diff -q $(DIR)/tests/golden/$$(basename $$t) $(DIR)/tests/results/$$(basename $$t) > /dev/null; then \
@@ -137,9 +137,9 @@ test:
 			cp $(DIR)/reset/EDclient/* $(DIR)/tests/client/$$(basename $$t)/; \
 			cp $(DIR)/reset/EDserver/* $(DIR)/tests/server/$$(basename $$t)/; \
 			cd $(DIR)/tools&& \
-			(./server -directory $(DIR)/tests/server/$$(basename $$t)/ -p -seed $$seed>> $(DIR)/tests/Tests.log 2>&1 & sleep 0.01) >> $(DIR)/tests/Debug.txt 2>&1; \
+			(./server -directory $(DIR)/tests/server/$$(basename $$t)/ -seed $$seed>> $(DIR)/tests/Tests.log 2>&1 & sleep 0.01) >> $(DIR)/tests/Debug.txt 2>&1; \
 			cd $(DIR)/bin/EDclient&& \
-			(./client 127.0.0.1 49152 -p -directory $(DIR)/tests/client/$$(basename $$t)/ -analyze $(DIR)/tests/$$(basename $$t) > $(DIR)/tests/results/$$(basename $$t) 2>>$(DIR)/tests/Tests.log) >> $(DIR)/tests/Debug.txt 2>&1; \
+			(./client 127.0.0.1 49152 -directory $(DIR)/tests/client/$$(basename $$t)/ -analyze $(DIR)/tests/$$(basename $$t) > $(DIR)/tests/results/$$(basename $$t) 2>>$(DIR)/tests/Tests.log) >> $(DIR)/tests/Debug.txt 2>&1; \
 			ls $(DIR)/tests/client/$$(basename $$t) > $(DIR)/tests/results/$$(basename $$t)_dirs; \
 			ls $(DIR)/tests/server/$$(basename $$t) >> $(DIR)/tests/results/$$(basename $$t)_dirs; \
 			if diff -q $(DIR)/tests/golden/$$(basename $$t) $(DIR)/tests/results/$$(basename $$t) > /dev/null; then \
