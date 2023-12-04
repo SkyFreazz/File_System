@@ -14,34 +14,36 @@
 #include "../../uinclude/client/putc.h"
 #include "../../uinclude/client/cpc.h"
 #include "../../uinclude/client/getc.h"
+#include "../../uinclude/client/catc.h"
 
 int make_cmd(char *cmd, int channel)
 {
-
     usercommand ucmd;
     int err;
 
     // we check that the
-    if (parse_commandline(&ucmd, cmd) != 1)
+    if ((parse_commandline(&ucmd, cmd)) == 0)
     {
-        printf("Error in the command %s \n", cmd);
+        fprintf(stderr, "Error in the command %s \n", cmd);
+        err = -6;
     }
-
-    // now we search the command
-    if (strcmp(ucmd.cmd, "put") == 0)
+    else
     {
-        printf("command put\n");
-        err = put_client(channel, ucmd);
-    }
-    else if (strcmp(ucmd.cmd, "rm") == 0)
-    {
-        printf("command rm\n");
-        err = rm_client(channel, ucmd);
-    }
-    else if (strcmp(ucmd.cmd, "help") == 0)
-    {
-        printf("command help\n");
-        printf("COMMANDS ARE:\n\
+        // display the command
+        printf("%s\n", cmd);
+        
+        // now we search the command
+        if (strcmp(ucmd.cmd, "put") == 0)
+        {
+            err = put_client(channel, ucmd);
+        }
+        else if (strcmp(ucmd.cmd, "rm") == 0)
+        {
+            err = rm_client(channel, ucmd);
+        }
+        else if (strcmp(ucmd.cmd, "help") == 0)
+        {
+            printf("COMMANDS ARE:\n\
     - help (obvious meaning)\n\
     - quit or exit (obvious meaning)\n\
     - restart (reset connection and close open files)\n\
@@ -56,43 +58,39 @@ COMMAND CONSTRAINTS:\n\
     - file size must not be greater than 4294967295\n\
     - cat does not accept more than 1000 lines\n\
     - overwriting file is forbidden and causes an error\n");
-        return 2;
-    }
-    else if (strcmp(ucmd.cmd, "get") == 0)
-    {
-        printf("command get\n");
-        err = get_client(channel, ucmd);
-    }
-    else if (strcmp(ucmd.cmd, "ls") == 0)
-    {
-        printf("command ls\n");
-    }
-    else if (strcmp(ucmd.cmd, "cat") == 0)
-    {
-        printf("command cat\n");
-    }
-    else if (strcmp(ucmd.cmd, "cp") == 0)
-    {
-        printf("command cp\n");
-        err = cp_client(channel, ucmd);
-    }
-    else if (strcmp(ucmd.cmd, "quit") == 0 || strcmp(ucmd.cmd, "exit") == 0)
-    {
-        printf("command exit\n");
-        return 0;
-    }
-    else if (strcmp(ucmd.cmd, "restart") == 0)
-    {
-        printf("command restart\n");
-        return 1;
-    }
-    else
-    {
-        printf("No command found named : %s \n", ucmd.cmd);
-        return 2;
+            return 2;
+        }
+        else if (strcmp(ucmd.cmd, "get") == 0)
+        {
+            err = get_client(channel, ucmd);
+        }
+        else if (strcmp(ucmd.cmd, "ls") == 0)
+        {
+        }
+        else if (strcmp(ucmd.cmd, "cat") == 0)
+        {
+            err = cat_client(channel, ucmd);
+        }
+        else if (strcmp(ucmd.cmd, "cp") == 0)
+        {
+            err = cp_client(channel, ucmd);
+        }
+        else if (strcmp(ucmd.cmd, "quit") == 0 || strcmp(ucmd.cmd, "exit") == 0)
+        {
+            return 0;
+        }
+        else if (strcmp(ucmd.cmd, "restart") == 0)
+        {
+            return 1;
+        }
+        else
+        {
+            fprintf(stderr, "No command found named : %s \n", ucmd.cmd);
+            return 2;
+        }
     }
 
-    if (err == 0)
+    if (err >= 0)
     {
         printf("OK\n");
     }
