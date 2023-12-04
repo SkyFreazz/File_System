@@ -14,6 +14,7 @@
 #include "../../uinclude/client/putc.h"
 #include "../../uinclude/client/cpc.h"
 #include "../../uinclude/client/getc.h"
+#include "../../uinclude/client/lsc.h"
 #include "../../uinclude/client/catc.h"
 
 int make_cmd(char *cmd, int channel)
@@ -66,6 +67,7 @@ COMMAND CONSTRAINTS:\n\
         }
         else if (strcmp(ucmd.cmd, "ls") == 0)
         {
+            err = ls_client(channel, ucmd);
         }
         else if (strcmp(ucmd.cmd, "cat") == 0)
         {
