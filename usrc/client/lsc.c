@@ -15,7 +15,7 @@ int ls_client(int channel, usercommand ucmd)
     // Creation of the packet
     struct edpkt tosend;
     tosend.cmd = 4;
-
+    tosend.datasize = 0;
     // Sending the packet
     if (send_pkt(channel, tosend) == 0)
     {
