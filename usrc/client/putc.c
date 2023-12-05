@@ -16,9 +16,13 @@
 
 int put_client(int channel, usercommand ucmd)
 {
+    //Initialization of variables
     const int SIZE = 4027;
+    int err;
     struct edpkt pkt;
     struct edpkt resp_pkt;
+
+    //Creation of the packet
     pkt.cmd = 1;
     strcpy(pkt.option1, ucmd.param1);
 
@@ -40,7 +44,7 @@ int put_client(int channel, usercommand ucmd)
     memcpy(pkt.option2, &size, sizeof(unsigned int));
 
     char *buf = malloc(SIZE * sizeof(char));
-    errno=0;
+    errno = 0;
     if (size <= SIZE)
     { // we can just send one packet
         pkt.datasize = size;
@@ -74,32 +78,26 @@ int put_client(int channel, usercommand ucmd)
             free(buf);
             return -8;
         }
-        // procedure if we have an error
-        int err = recv_pkt(channel, &resp_pkt);
-        if (err != 1)
+        // Error handling
+        err = recv_pkt(channel, &resp_pkt);
+        if (err < 0)
         {
-            if (err == -2)
-            {
-                close(in_fd);
-                free(buf);
-                return -7;
-            }
-            else if (err == -1)
-            {
-                close(in_fd);
-                free(buf);
-                return -8;
-            }
-            else
-            {
-                close(in_fd);
-                free(buf);
-                return -8;
-            }
+            close(in_fd);
+            free(buf);
+            return err;
         }
-        if (resp_pkt.cmd != 0)
+
+        if (resp_pkt.cmd <= 0) //Error code or right code
         {
+            close(in_fd);
+            free(buf);
             return resp_pkt.cmd;
+        }
+        else //RESP code
+        {
+            close(in_fd);
+            free(buf);
+            return -7;
         }
     }
     else
@@ -119,13 +117,6 @@ int put_client(int channel, usercommand ucmd)
         if (errno != 0)
         {
             fprintf(stderr, "Read in file %s failed\n", ucmd.param1);
-            pkt.cmd = -4;
-            pkt.datasize = 0;
-            // send the ABORT
-            if (send_pkt(channel, pkt) == 0)
-            {
-                fprintf(stderr, "Send failure! \n");
-            }
             close(in_fd);
             free(buf);
             return -8;
@@ -145,31 +136,25 @@ int put_client(int channel, usercommand ucmd)
         }
 
         // received the answer of the first server
-        int err = recv_pkt(channel, &resp_pkt);
-        if (err != 1)
+        err = recv_pkt(channel, &resp_pkt);
+        //Error handling (same as before)
+        if (err < 0)
         {
-            if (err == -2)
-            {
-                close(in_fd);
-                free(buf);
-                return -1;
-            }
-            else if (err == -1)
-            {
-                close(in_fd);
-                free(buf);
-                return -8;
-            }
-            else
-            {
-                close(in_fd);
-                free(buf);
-                return -8;
-            }
+            close(in_fd);
+            free(buf);
+            return err;
         }
-        if (resp_pkt.cmd != 0)
+        if (resp_pkt.cmd < 0)
         {
+            close(in_fd);
+            free(buf);
             return resp_pkt.cmd;
+        }
+        if (resp_pkt.cmd > 0)
+        {
+            close(in_fd);
+            free(buf);
+            return -7;
         }
 
         // No problem -> we send the other packets
@@ -193,6 +178,9 @@ int put_client(int channel, usercommand ucmd)
                 if (send_pkt(channel, pkt) == 0)
                 {
                     fprintf(stderr, "Send failure! \n");
+                    close(in_fd);
+                    free(buf);
+                    return -8;
                 }
                 close(in_fd);
                 free(buf);
@@ -231,30 +219,24 @@ int put_client(int channel, usercommand ucmd)
 
         // received the answer of the first server
         err = recv_pkt(channel, &resp_pkt);
-        if (err != 1)
+        //Error handling (same as before)
+        if (err < 0)
         {
-            if (err == -2)
-            {
-                close(in_fd);
-                free(buf);
-                return -1;
-            }
-            else if (err == -1)
-            {
-                close(in_fd);
-                free(buf);
-                return -8;
-            }
-            else
-            {
-                close(in_fd);
-                free(buf);
-                return -8;
-            }
+            close(in_fd);
+            free(buf);
+            return err;
         }
-        if (resp_pkt.cmd != 0)
+        if (resp_pkt.cmd <= 0)
         {
+            close(in_fd);
+            free(buf);
             return resp_pkt.cmd;
+        }
+        else
+        {
+            close(in_fd);
+            free(buf);
+            return -7;
         }
     }
     close(in_fd);

@@ -12,25 +12,43 @@
 
 int ls_client(int channel, usercommand ucmd)
 {
-
+    // Creation of the packet
     struct edpkt tosend;
     tosend.cmd = 4;
-    send_pkt(channel, tosend);
 
+    // Sending the packet
+    if (send_pkt(channel, tosend) == 0)
+    {
+        fprintf(stderr, "Send failure! \n");
+        return -8;
+    }
+
+    // Reception of the packet and printing the content
     struct edpkt r;
     unsigned int pkt_number = -1;
     int MAXDATASIZE = 4027;
     char *s;
     int c = 0; // next position available
+    int err;
 
     for (int i = 0; ((i < pkt_number) | (pkt_number == -1)); i++)
     {
-        recv_pkt(channel, &r);
-
-        if (r.cmd < 0)
+        err = recv_pkt(channel, &r);
+        // Error handling
+        if (err < 0)
         {
-            // if there is an error
-            return r.cmd;
+            return err;
+        }
+        if (r.cmd != 4)
+        {
+            if (r.cmd < 0) // Error code
+            {
+                return r.cmd;
+            }
+            else // Naither error code nor right code -> RESP code
+            {
+                return -7;
+            }
         }
 
         if (pkt_number == -1)
@@ -50,7 +68,7 @@ int ls_client(int channel, usercommand ucmd)
     if (!sort_dir(s))
     {
         // wrong format for s
-        return -4;
+        return -1;
     }
 
     int comma = 0;
@@ -83,7 +101,11 @@ int ls_client(int channel, usercommand ucmd)
     if (c > 2)
     {
         printf("\n");
+        if (comma != 1) // The server doesn't send the file and the size correctly -> RESP code
+        {
+            return -7;
+        }
     }
     free(s);
-    return 0;
+    return r.cmd;
 }

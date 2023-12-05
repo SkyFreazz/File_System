@@ -9,8 +9,12 @@
 #include <string.h>
 #include <stdlib.h>
 
+
 int cat_client(int channel, usercommand ucmd)
 {
+    int counter = 0; //counter of line 
+
+    //creation of the packet
     struct edpkt pkt;
     pkt.cmd = 5;
     pkt.datasize = 0;
@@ -22,32 +26,26 @@ int cat_client(int channel, usercommand ucmd)
     if (send_pkt(channel, pkt) == 0)
     {
         fprintf(stderr, "Send failure! \n");
-        return 0;
+        return -8;
     }
 
     // reception phase and print the lines
     int err = recv_pkt(channel, &pkt);
-    if (err != 1)
+    //error handling
+    if (err < 0)
     {
-        if (err == -2)
-        {
-            fprintf(stderr, "Bad packet format \n");
-            return 0;
-        }
-        else if (err == -1)
-        {
-            fprintf(stderr, "Cannot read\n");
-            return 0;
-        }
-        else
-        {
-            fprintf(stderr, "Connection closed\n");
-            return 0;
-        }
+        return err;
     }
     if (pkt.cmd != 5)
     {
-        return pkt.cmd;
+        if (pkt.cmd < 0) //code error
+        {
+            return pkt.cmd;
+        }
+        else //the server send the wrong cmd code -> RESP code
+        {
+            return -7;
+        }
     }
 
     int size = pkt.datasize;
@@ -55,38 +53,49 @@ int cat_client(int channel, usercommand ucmd)
     char lines[4028];
     memcpy(lines, pkt.data, size);
     lines[size] = '\0';
-    printf("%s", lines);
+    for (int i = 0; i < strlen(lines); i++){
+        if (lines[i] == '\n'){
+            counter++;
+        }
+        if (counter == numpkt && i >= size){//the server send too much line -> RESP error
+            return -7;
+        }
+        printf("%c", lines[i]);
+    }
 
+    //recption of the other packets (if they exist) : 
     for (int i = 1; i < total; i++)
     {
         err = recv_pkt(channel, &pkt);
-        if (err != 1)
+        //Error handling (same as before)
+        if (err < 0)
         {
-            if (err == -2)
-            {
-                fprintf(stderr, "Bad packet format \n");
-                return 0;
-            }
-            else if (err == -1)
-            {
-                fprintf(stderr, "Cannot read\n");
-                return 0;
-            }
-            else
-            {
-                fprintf(stderr, "Connection closed\n");
-                return 0;
-            }
+            return err;
         }
         if (pkt.cmd != 5)
         {
-            return pkt.cmd;
+            if (pkt.cmd < 0)
+            {
+                return pkt.cmd;
+            }
+            else
+            {
+                return -7;
+            }
         }
 
         size = pkt.datasize;
         memcpy(lines, pkt.data, size);
-       lines[size] = '\0';
-        printf("%s", lines);
+        lines[size] = '\0';
+        for (int i = 0; i < strlen(lines); i++){
+        if (lines[i] == '\n'){
+            counter++;
+        }
+        if (counter == numpkt && i >= size){
+            return -7;
+        }
+        printf("%c", lines[i]);
+    }
     }
 
     return 0;

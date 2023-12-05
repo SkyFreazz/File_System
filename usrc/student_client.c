@@ -1,22 +1,3 @@
-// --------------------------------------------------
-//  EXAMPLE.  to replace by your project code        |
-// --------------------------------------------------
-/* In the example the client analyzes command lines provided by the user
- * by way of the provided parse_commandline function. Then it sends
- * the command line elements to the server which prints them to its terminal.
- * The example packet format (different from the one of the subject) is
- *    ----------------------------------------
- *   | nb | command | parameter1 | parameter2 |
- *    ----------------------------------------
- * where
- * - nb (1 byte) is 0, 1 or 2, the number of parameters,
- * - command (16 bytes) is a (null-terminated) string
- * - parameter1 (32 bytes) is a (null-terminated) string
- * - parameter2 (32 bytes) is a (null-terminated) string
- * irrelevant parameters are not sent
- * (w.r.t nb, depending of the command )
- */
-
 // INCLUDES
 /* to use the provided parse_commandline function. */
 #include "../include/utilities.h"
@@ -44,15 +25,10 @@
 
 // include all the file we create
 #include "../uinclude/client/make_cmd.h"
-#include "../uinclude/client/putc.h"
 
 #include <sys/stat.h>
 
-// !! This is the function you must implement for your proje'c't
-// here we provide an implementation related to the example, not
-// to the project... return 0 to exit or another value to restart
-// the client.
-
+// function to change the directory if it is in argument
 int isDir(const char *fileName)
 {
     struct stat path;
@@ -71,6 +47,7 @@ int student_client(int channel, int argc, char *argv[])
     // (cf the line with "EPIPE" in send_pkt in usrc/communication.c).
     signal(SIGPIPE, SIG_IGN);
 
+    // initialize some variable
     int interactive = 0;
     int analyze = 0;
     char *analyze_str;
@@ -81,18 +58,18 @@ int student_client(int channel, int argc, char *argv[])
     {
         if (argv[i][0] == '-')
         {
-            if (strcmp(argv[i], "-interactive") == 0)
+            if (strcmp(argv[i], "-interactive") == 0) // interactive in argument
             {
                 interactive = 1;
             }
-            else if (strcmp(argv[i], "-analyze") == 0)
+            else if (strcmp(argv[i], "-analyze") == 0) // analyze in argument
             {
                 analyze = 1;
-                analyze_str = argv[i + 1];
+                analyze_str = argv[i + 1]; // take the file to analyze
             }
-            else if (strcmp(argv[i], "-directory") == 0)
+            else if (strcmp(argv[i], "-directory") == 0) // directory in argument
             {
-                dir = argv[i + 1];
+                dir = argv[i + 1]; // take the directory given in argument
                 if (!isDir(dir))
                 {
                     fprintf(stderr, "%s is not a directory\n", dir);
@@ -107,7 +84,7 @@ int student_client(int channel, int argc, char *argv[])
         }
     }
 
-    if (analyze == 1)
+    if (analyze == 1) // analyze mode
     {
         // procedure to open the file
         int in_fd;
@@ -119,11 +96,13 @@ int student_client(int channel, int argc, char *argv[])
             return 0;
         }
 
+        // take the size of the file
         int size = lseek(in_fd, 0, SEEK_END);
         lseek(in_fd, 0, SEEK_SET);
 
         char *list_cmd = malloc(size * sizeof(char));
 
+        // read all the file
         reader = read(in_fd, list_cmd, size);
         while (reader < size)
         {
@@ -137,6 +116,8 @@ int student_client(int channel, int argc, char *argv[])
         if (errno != 0)
         {
             fprintf(stderr, "Read in file %s failed\n", analyze_str);
+            free(list_cmd);
+            close(in_fd);
             return 0;
         }
 
@@ -152,10 +133,12 @@ int student_client(int channel, int argc, char *argv[])
                 i++;
             }
             memcpy(cmd, list_cmd + j, i - j);
-            cmd[i-j] = '\0';
+            cmd[i - j] = '\0';
             int ret = make_cmd(cmd, channel);
             if (ret == 0 || ret == 1)
             {
+                free(list_cmd);
+                free(cmd);
                 return ret;
             }
             j = i + 1;
@@ -173,23 +156,23 @@ int student_client(int channel, int argc, char *argv[])
         free(cmd);
     }
 
-    if (interactive == 1)
+    if (interactive == 1) // interactive mode
     {
         int MAXSTR = 100;
         char userStr[MAXSTR];
-        printf("$ ED command > ");
-        while (fgets(userStr, MAXSTR, stdin) != NULL)
+        printf("$ ED command > ");                    // For more realism
+        while (fgets(userStr, MAXSTR, stdin) != NULL) // we take the command
         {
             int ret = make_cmd(userStr, channel);
-            if (ret == 0 || ret == 1)
+            if (ret == 0 || ret == 1) // exit or restart command
             {
                 return ret;
             }
-            printf("$ ED command > ");
+            printf("$ ED command > "); // For the next command
         }
     }
 
-    if (analyze == 0 && interactive == 0)
+    if (analyze == 0 && interactive == 0) // no analyze or interactive mode in argument : same thing as interactive mode without the style
     {
         int MAXSTR = 100;
         char userStr[MAXSTR];

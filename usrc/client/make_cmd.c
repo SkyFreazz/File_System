@@ -22,7 +22,7 @@ int make_cmd(char *cmd, int channel)
     usercommand ucmd;
     int err;
 
-    // we check that the
+    // check the command and return a structure with command and parameters in different strings
     if ((parse_commandline(&ucmd, cmd)) == 0)
     {
         fprintf(stderr, "Error in the command %s \n", cmd);
@@ -32,7 +32,7 @@ int make_cmd(char *cmd, int channel)
     {
         // display the command
         printf("%s\n", cmd);
-        
+
         // now we search the command
         if (strcmp(ucmd.cmd, "put") == 0)
         {
@@ -92,11 +92,12 @@ COMMAND CONSTRAINTS:\n\
         }
     }
 
-    if (err >= 0)
+    // Error feedback
+    if (err >= 0) // no error
     {
         printf("OK\n");
     }
-    else if (err < 0)
+    else if (err < 0) // there is an error -> we return the error code
     {
         printf("KO %d\n", err);
     }
@@ -117,11 +118,23 @@ COMMAND CONSTRAINTS:\n\
         return 2;
         break;
     case -4: // ABORT
-        fprintf(stderr, "Command fails \n");
+        fprintf(stderr, "Abort function \n");
         return 2;
         break;
     case -5: // QUOTA
-        fprintf(stderr, "Command fails \n");
+        fprintf(stderr, "Quota excedeed \n");
+        return 2;
+        break;
+    case -6: // SYNTAX
+        fprintf(stderr, "Syntax error \n");
+        return 2;
+        break;
+    case -7: // RESP
+        fprintf(stderr, "Bad response from server \n");
+        return 2;
+        break;
+    case -8: // CLOSED
+        fprintf(stderr, "Connection closed \n");
         return 2;
         break;
     default:

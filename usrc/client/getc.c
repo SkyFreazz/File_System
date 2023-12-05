@@ -7,76 +7,120 @@
 #include <stdio.h>
 /* for memcpy,...*/
 #include <string.h>
-#include <fcntl.h> 
-#include <unistd.h> 
+#include <fcntl.h>
+#include <unistd.h>
 #include "../../uinclude/communication.h"
 
-int write_until_amount(char *buf, int amount_to_write, int f) {
+// Creation of a function that will write all the buffer we give
+int write_until_amount(char *buf, int amount_to_write, int f)
+{
     int amount_written = 0;
-    while (amount_written < amount_to_write) {
-        amount_written += write(f, buf+amount_written, amount_to_write-amount_written);
+    while (amount_written < amount_to_write)
+    {
+        amount_written += write(f, buf + amount_written, amount_to_write - amount_written);
     }
     return 1;
 }
 
-int get_client (int channel, usercommand ucmd){
+int get_client(int channel, usercommand ucmd)
+{
+    // Creation of the packet
     struct edpkt tosend;
+    int err;
     tosend.cmd = 3;
     tosend.datasize = 0;
-    memcpy(tosend.option1, ucmd.param1, strlen(ucmd.param1)+1);
-    send_pkt(channel, tosend);
-    struct edpkt r;
-    recv_pkt(channel, &r);
+    memcpy(tosend.option1, ucmd.param1, strlen(ucmd.param1) + 1);
 
-    if (r.cmd < 0){
-        // if there is an error
-        return r.cmd;
+    // Sending the packet
+    if (send_pkt(channel, tosend) == 0)
+    {
+        fprintf(stderr, "Send failure! \n");
+        return -8;
     }
 
-    int filesize = *(unsigned int*)r.option2;
+    // Reception of the packet
+    struct edpkt r;
+    err = recv_pkt(channel, &r);
+    // Error handling
+    if (err < 0)
+    {
+        return err;
+    }
+    if (r.cmd != 3)
+    {
+        if (r.cmd < 0) // Error code
+        {
+            return r.cmd;
+        }
+        else // not the right code and not an error code -> RESP error
+        {
+            return -7;
+        }
+    }
+    if (strcmp(ucmd.param1, r.option1) != 0) // We check that the filename the server sends us is the same as at the start
+    {
+        return -7;
+    }
+
+    // Open the file we will write in
+    int filesize = *(unsigned int *)r.option2;
     char *filename = ucmd.param2;
     int f;
 
-    if ((f = open(filename, O_RDONLY)) != -1) {
-        //file already exist
+    if ((f = open(filename, O_RDONLY)) != -1)
+    {
+        // file already exist
         close(f);
         return -3;
     }
 
     f = open(filename, O_WRONLY | O_CREAT, 0777);
-    if (filesize <= 4027) {
-        //handle one packet file
+    if (filesize <= 4027)
+    {
+        // handle one packet file
         write_until_amount(r.data, filesize, f);
     }
-    else {
-        //handle multipackets file
+    else
+    {
+        // handle multipackets file
         write_until_amount(r.data, r.datasize, f);
         int amount_written = r.datasize;
-        int err;
-        while(amount_written < filesize) {
+        while (amount_written < filesize)
+        {
             err = recv_pkt(channel, &r);
-            if (err != 1) {
+            // error handling (same as before)
+            if (err < 0)
+            {
                 close(f);
                 remove(filename);
-                if (err == -2) {
-                    return -1;
-                }
-                else if (err == -1) {
-                    return -4;
-                }
-                return 1;
+                return err;
             }
-            //ABORT
-            if (r.cmd == -4) {
+            if (r.cmd != 3)
+            {
+                if (r.cmd < 0)
+                {
+                    close(f);
+                    remove(filename);
+                    return r.cmd;
+                }
+                else
+                {
+                    close(f);
+                    remove(filename);
+                    return -7;
+                }
+            }
+            if (strcmp(ucmd.param1, r.option1) != 0)
+            {
                 close(f);
                 remove(filename);
-                return 1;
+                return -7;
             }
             write_until_amount(r.data, r.datasize, f);
             amount_written += r.datasize;
-            //handle errors
+            // handle errors
         }
     }
     close(f);
-    return 1;
+    return r.cmd;
 }
