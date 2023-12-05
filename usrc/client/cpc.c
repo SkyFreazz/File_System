@@ -11,7 +11,7 @@
 
 int cp_client(int channel, usercommand ucmd)
 {
-    // creation of the packet
+    // Creation of the packet
     struct edpkt tosend;
     tosend.cmd = 6;
     tosend.datasize = 0;
@@ -33,11 +33,11 @@ int cp_client(int channel, usercommand ucmd)
     {
         return err;
     }
-    if (r.cmd <= 0) // error code or the right code
+    if (r.cmd <= 0) // Error code or the right code
     {
         return r.cmd;
     }
-    else // other cmd code -> RESP error
+    else // Other cmd code -> RESP error
     {
         return -7;
     }

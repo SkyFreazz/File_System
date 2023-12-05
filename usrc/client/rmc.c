@@ -17,7 +17,7 @@ int rm_client(int channel, usercommand ucmd)
     tosend.datasize = 0;
     memcpy(tosend.option1, ucmd.param1, strlen(ucmd.param1) + 1);
 
-    // Sending the packet
+    // Sending the packet 
     if (send_pkt(channel, tosend) == 0)
     {
         fprintf(stderr, "Send failure! \n");

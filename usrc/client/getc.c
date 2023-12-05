@@ -52,7 +52,7 @@ int get_client(int channel, usercommand ucmd)
         {
             return r.cmd;
         }
-        else // not the right code and not an error code -> RESP error
+        else // neither the right code and nor an error code -> RESP error
         {
             return -7;
         }

@@ -23,7 +23,7 @@ int ls_client(int channel, usercommand ucmd)
         return -8;
     }
 
-    // Reception of the packet and printing the content
+    // Reception of the packet & printing the content
     struct edpkt r;
     unsigned int pkt_number = -1;
     int MAXDATASIZE = 4027;
