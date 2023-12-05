@@ -8,12 +8,13 @@
 #include <string.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <glob.h>
 
 int ls(int channel, struct edpkt cmd){
     struct edpkt response;
     response.cmd=4;
-    DIR* dir; struct dirent *dirEntry; struct stat inode;
-    dir=opendir(".");
+    response.datasize = 0;
+    glob_t globbuf;
     int nb=0; // number of bytes
     int f;
     int filesize=0; // size of the current file
@@ -23,25 +24,43 @@ int ls(int channel, struct edpkt cmd){
     int lensize; // length of the string containing the size of file
 
     // We want to know the number of bytes to send
-    while ((dirEntry=readdir(dir)) !=0){
-        name=dirEntry->d_name;
-        lstat(name,&inode);
-        if (S_ISREG(inode.st_mode)){
-            nb+=strlen(name)+1; // +1 for the coma
-
-            // we take the length of our string containing the size of the file
-            f = open(name, O_RDONLY);
-            if (f == -1) {
-                response.cmd = -4;
-                send_pkt(channel, response);
-                fprintf(stderr,"error: %d", errno);
-                return 0;
-            }
-            filesize = lseek(f, 0, SEEK_END);
-            sprintf(buffer,"%d",filesize);
-            nb+=strlen(buffer)+1; // +1 for the coma
-            close(f);
+    char pattern[32] = "*"; //create our pattern for the glob function
+    if (strlen(cmd.option1) > 0) {
+        //check if a pattern is provided in the option1 field of the packet
+        strcpy(pattern, cmd.option1);
+    }
+    int err = glob(pattern, 0, NULL, &globbuf);
+    if (err != 0) {
+        //executed when an unexpected error happen during the execution of the glob command
+        //GLOB_NOMATCH happen if the directory is empty
+        if (err == GLOB_NOMATCH) {
+            *(unsigned int*)response.option1 = 1;
         }
+        else {
+            fprintf(stderr, "glob error: %d", err);
+            response.cmd = -4;
+        }     
+        send_pkt(channel, response);
+        return 0;
+    }
+    for (int i=0; i<globbuf.gl_pathc; i++) {
+        name=globbuf.gl_pathv[i];
+        
+        nb+=strlen(name)+1; // +1 for the coma
+
+        // we take the length of our string containing the size of the file
+        f = open(name, O_RDONLY);
+        if (f == -1) {
+            response.cmd = -4;
+            send_pkt(channel, response);
+            fprintf(stderr,"error: %d", errno);
+            return 0;
+        }
+        filesize = lseek(f, 0, SEEK_END);
+        sprintf(buffer,"%d",filesize);
+        nb+=strlen(buffer)+1; // +1 for the coma
+        close(f);
+        
     }
     if (nb==0){ // If the directory is empty
         response.datasize=0;
@@ -58,14 +77,10 @@ int ls(int channel, struct edpkt cmd){
     response.datasize=4027;
     int k=0; // it's the cursor of our data response
     int diff=0; // if the data is too long for the packet, we determine the rest bytes we can send with this packet
-    seekdir(dir,0); // reset the cursor for dir
-
+    
     // Now we send our data
-    while (n_wrt>0 && (dirEntry=readdir(dir))!=0){
-        name=dirEntry->d_name;
-        lstat(name,&inode);
-        if (S_ISREG(inode.st_mode)){
-
+    for (int i=0; i<globbuf.gl_pathc; i++) {
+        name=globbuf.gl_pathv[i];        
             // if the name of file is too long for the remaining bytes of packet
             if ((k+strlen(name))>4027){
                 diff=4026-k; // number of bytes left
@@ -151,14 +166,14 @@ int ls(int channel, struct edpkt cmd){
                 }
                 n_wrt-=lensize;
             }
-        }
+        
     }
-
     // Verify we have to send a last packet or not
     if (nb%4027!=0){
         response.datasize=nb%4027;
         send_pkt(channel,response);
     }
+    globfree(&globbuf);
     free(buffer);
     return 0;
 }
