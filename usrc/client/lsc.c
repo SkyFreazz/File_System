@@ -15,7 +15,10 @@ int ls_client(int channel, usercommand ucmd)
 
     struct edpkt tosend;
     tosend.cmd = 4;
-    send_pkt(channel, tosend);
+    if (send_pkt(channel, tosend) == 0){
+        // connection closed
+        return -8;
+    }
 
     struct edpkt r;
     unsigned int pkt_number = -1;
