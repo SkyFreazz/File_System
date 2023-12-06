@@ -1,4 +1,4 @@
-CC=gcc -Wall -g
+CC=gcc -Wall
 DIR=$(CURDIR)
 export
 
