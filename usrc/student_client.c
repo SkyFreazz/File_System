@@ -122,7 +122,6 @@ int student_client(int channel, int argc, char *argv[])
         }
 
         // execute all the command in the file
-
         int i = 0;
         int j = 0;
         char *cmd = malloc(size * sizeof(char));

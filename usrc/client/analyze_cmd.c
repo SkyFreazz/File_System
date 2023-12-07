@@ -37,8 +37,27 @@ int lsstar(char *filename, int channel, struct tab_files *tab)
 
     for (int i = 0; ((i < pkt_number) | (pkt_number == -1)); i++)
     {
-        recv_pkt(channel, &r);
-        // error handling to do
+        int err = recv_pkt(channel, &r);
+        if (r.datasize == 0)
+        {
+            return -2;
+        }
+        // Error handling
+        if (err < 0)
+        {
+            return err;
+        }
+        if (r.cmd != 4)
+        {
+            if (r.cmd < 0) // Error code
+            {
+                return r.cmd;
+            }
+            else // Naither error code nor right code -> RESP code
+            {
+                return -7;
+            }
+        }
         if (pkt_number == -1)
         {
             // to set the number of packets to get
@@ -69,8 +88,7 @@ int lsstar(char *filename, int channel, struct tab_files *tab)
 
     if (size % 2 != 0)
     {
-        printf("yo");
-        return -8;
+        return -7;
     }
 
     size = size / 2;
@@ -108,11 +126,17 @@ int analyze_cmd(char *line_cmd, int channel)
 {
     glob_t globbuf;
     int ret;
+    int err = 0;
+    char *cmd;
 
     // Searching for the command
     char *buf = malloc(strlen(line_cmd) * sizeof(char));
     strcpy(buf, line_cmd);
-    char *cmd = strtok(buf, " \n");
+    if ((cmd = strtok(buf, " \n")) == NULL)
+    {
+        printf("\n");
+        return 2;
+    }
 
     if (strcmp(cmd, "put") == 0)
     {
@@ -120,14 +144,14 @@ int analyze_cmd(char *line_cmd, int channel)
         if (param == NULL)
         {
             fprintf(stderr, "Error command");
-            ret = make_cmd(line_cmd, channel);
+            ret = make_cmd(line_cmd, channel, -6);
             free(buf);
             return ret;
         }
-        /*int err = */ glob(param, 0, NULL, &globbuf);
+        glob(param, 0, NULL, &globbuf);
         if (globbuf.gl_pathc == 0)
         {
-            ret = make_cmd(line_cmd, channel);
+            ret = make_cmd(line_cmd, channel, err);
             free(buf);
             return ret;
         }
@@ -137,7 +161,7 @@ int analyze_cmd(char *line_cmd, int channel)
             strcpy(send_cmd, cmd);
             strcat(send_cmd, " ");
             strcat(send_cmd, globbuf.gl_pathv[k]);
-            ret = make_cmd(send_cmd, channel);
+            ret = make_cmd(send_cmd, channel, err);
             free(send_cmd);
         }
         globfree(&globbuf);
@@ -148,21 +172,22 @@ int analyze_cmd(char *line_cmd, int channel)
         if (param == NULL) // check if we have a parameter to avoid error
         {
             fprintf(stderr, "Error command");
-            ret = make_cmd(line_cmd, channel);
+            ret = make_cmd(line_cmd, channel, -6);
             free(buf);
             return ret;
         }
         struct tab_files tab;
         tab.argc = 0;
-        int err = lsstar(param, channel, &tab);
+        err = lsstar(param, channel, &tab);
         if (err != 0)
         {
+            ret = make_cmd(line_cmd, channel, err);
             free(buf);
-            return err;
+            return ret;
         }
-        if (tab.argv == 0)
+        if (tab.argc == 0)
         {
-            ret = make_cmd(line_cmd, channel);
+            ret = make_cmd(line_cmd, channel, -2);
             free(buf);
             return ret;
         }
@@ -172,7 +197,7 @@ int analyze_cmd(char *line_cmd, int channel)
             strcpy(send_cmd, cmd);
             strcat(send_cmd, " ");
             strcat(send_cmd, tab.argv[k]);
-            ret = make_cmd(send_cmd, channel);
+            ret = make_cmd(send_cmd, channel, err);
             free(send_cmd);
         }
         free_tab(&tab);
@@ -183,7 +208,7 @@ int analyze_cmd(char *line_cmd, int channel)
         if (param == NULL) // check if we have a parameter to avoid error
         {
             fprintf(stderr, "Error command");
-            ret = make_cmd(line_cmd, channel);
+            ret = make_cmd(line_cmd, channel, -6);
             free(buf);
             return ret;
         }
@@ -193,12 +218,14 @@ int analyze_cmd(char *line_cmd, int channel)
         int err = lsstar(param, channel, &tab);
         if (err != 0)
         {
+            ret = make_cmd(line_cmd, channel, err);
             free(buf);
-            return err;
+            return ret;
         }
         if (tab.argc == 0)
         {
-            ret = make_cmd(line_cmd, channel);
+            printf("here \n");
+            ret = make_cmd(line_cmd, channel, -2);
             free(buf);
             return ret;
         }
@@ -212,7 +239,7 @@ int analyze_cmd(char *line_cmd, int channel)
                 strcat(send_cmd, tab.argv[0]);
                 strcat(send_cmd, " ");
                 strcat(send_cmd, tab.argv[0]);
-                ret = make_cmd(send_cmd, channel);
+                ret = make_cmd(send_cmd, channel, err);
                 free(send_cmd);
                 free_tab(&tab);
                 free(buf);
@@ -226,7 +253,7 @@ int analyze_cmd(char *line_cmd, int channel)
                 strcat(send_cmd, tab.argv[0]);
                 strcat(send_cmd, " ");
                 strcat(send_cmd, param2);
-                ret = make_cmd(send_cmd, channel);
+                ret = make_cmd(send_cmd, channel, err);
                 free(send_cmd);
                 free_tab(&tab);
                 free(buf);
@@ -241,14 +268,14 @@ int analyze_cmd(char *line_cmd, int channel)
             strcat(send_cmd, tab.argv[k]);
             strcat(send_cmd, " ");
             strcat(send_cmd, tab.argv[k]);
-            ret = make_cmd(send_cmd, channel);
+            ret = make_cmd(send_cmd, channel, err);
             free(send_cmd);
         }
         free_tab(&tab);
     }
     else
     {
-        ret = make_cmd(line_cmd, channel);
+        ret = make_cmd(line_cmd, channel, err);
     }
     free(buf);
     return ret;

@@ -17,13 +17,17 @@
 #include "../../uinclude/client/lsc.h"
 #include "../../uinclude/client/catc.h"
 
-int make_cmd(char *cmd, int channel)
+int make_cmd(char *cmd, int channel, int err)
 {
     usercommand ucmd;
-    int err;
 
     // check the command and return a structure with command and parameters in different strings
-    if ((parse_commandline(&ucmd, cmd)) == 0)
+    if (err != 0)
+    {
+        printf("%s\n", cmd);
+        fprintf(stderr, "Error in analyze_cmd\n");
+    }
+    else if ((parse_commandline(&ucmd, cmd)) == 0)
     {
         fprintf(stderr, "Error in the command %s \n", cmd);
         err = -6;
