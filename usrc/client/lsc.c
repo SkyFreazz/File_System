@@ -15,7 +15,8 @@ int ls_client(int channel, usercommand ucmd)
     // Creation of the packet
     struct edpkt tosend;
     tosend.cmd = 4;
-
+    tosend.datasize = 0;
+    *tosend.option1 = '\0';
     // Sending the packet
     if (send_pkt(channel, tosend) == 0)
     {
@@ -59,17 +60,11 @@ int ls_client(int channel, usercommand ucmd)
         }
 
         memcpy(s + c, r.data, r.datasize);
-        c += r.datasize + 1;
+        c += r.datasize;
     }
 
     s[c] = '\0'; // end of string
     c += 1;
-
-    if (!sort_dir(s))
-    {
-        // wrong format for s
-        return -1;
-    }
 
     int comma = 0;
     for (int i = 0; i < c; i++)
@@ -103,6 +98,7 @@ int ls_client(int channel, usercommand ucmd)
         printf("\n");
         if (comma != 1) // The server doesn't send the file and the size correctly -> RESP code
         {
+            free(s);
             return -7;
         }
     }

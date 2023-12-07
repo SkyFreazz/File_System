@@ -1,8 +1,11 @@
-#include "../../uinclude/communication.h"
 #include <stdio.h>
 #include <errno.h>
 #include <fcntl.h> 
 #include <unistd.h> 
+
+#include "../../uinclude/communication.h"
+#include "../../uinclude/server/cipher.h"
+
 
 
 extern unsigned long quotasize;
@@ -14,7 +17,7 @@ int rm(int channel, struct edpkt cmd){
     struct edpkt response;
     response.datasize = 0;
 
-    int f = open(cmd.option1, O_RDONLY); // open the file
+    int f = encode_open(cmd.option1, O_RDONLY); // open the file
     if (f == -1) {
         if (errno == ENOENT)  {
             response.cmd = -2;
@@ -31,7 +34,7 @@ int rm(int channel, struct edpkt cmd){
     }
 
     int filesize = lseek(f, 0, SEEK_END); // size of file
-    close(f);
+    encode_close(f, cmd.option1);
 
     if (remove(cmd.option1)==0){ 
         printf("The file %s has been successfully deleted",cmd.option1);
