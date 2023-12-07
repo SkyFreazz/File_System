@@ -44,6 +44,9 @@ ulib/server/cat.o: uinclude/server/cat.h usrc/server/cat.c
 ulib/server/cipher.o: uinclude/server/cipher.h usrc/server/cipher.c
 	$(CC) -c -o $@ usrc/server/cipher.c
 
+ulib/server/utils.o: uinclude/server/utils.h usrc/server/utils.c
+	$(CC) -c -o $@ usrc/server/utils.c
+
 ulib/client/make_cmd.o: uinclude/client/make_cmd.h usrc/client/make_cmd.c
 	$(CC) -c -o $@ usrc/client/make_cmd.c
 
@@ -75,8 +78,8 @@ bin/EDclient/client: lib/nettools.o lib/utilities.o ulib/student_client.o ulib/c
 	$(CC) -o $@ lib/nettools.o lib/utilities.o ulib/student_client.o ulib/communication.o lib/client.o ulib/client/make_cmd.o ulib/client/rmc.o ulib/client/putc.o ulib/client/cpc.o ulib/client/getc.o ulib/client/lsc.o ulib/client/catc.o
 	ln -f $@ bin/
 
-bin/EDserver/server: lib/nettools.o ulib/student_server.o ulib/communication.o ulib/server/put.o ulib/server/rm.o ulib/server/cp.o ulib/server/cat.o ulib/server/get.o lib/server.o ulib/server/ls.o ulib/server/cipher.o
-	$(CC) -o $@ lib/nettools.o ulib/student_server.o ulib/communication.o lib/server.o ulib/server/rm.o ulib/server/cp.o ulib/server/cat.o ulib/server/get.o ulib/server/put.o ulib/server/ls.o ulib/server/cipher.o -lssl -lcrypto
+bin/EDserver/server: lib/nettools.o ulib/student_server.o ulib/communication.o ulib/server/put.o ulib/server/rm.o ulib/server/cp.o ulib/server/cat.o ulib/server/get.o lib/server.o ulib/server/ls.o ulib/server/cipher.o ulib/server/utils.o
+	$(CC) -o $@ lib/nettools.o ulib/student_server.o ulib/communication.o lib/server.o ulib/server/rm.o ulib/server/cp.o ulib/server/cat.o ulib/server/get.o ulib/server/put.o ulib/server/ls.o ulib/server/cipher.o ulib/server/utils.o -lssl -lcrypto
 	ln -f $@ bin/
 
 clean:
