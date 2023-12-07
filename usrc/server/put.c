@@ -4,6 +4,7 @@
 
 #include "../../uinclude/communication.h"
 #include "../../uinclude/server/cipher.h"
+#include "../../uinclude/server/utils.h"
 
 extern unsigned long quotasize;
 extern unsigned long quotanumber;
@@ -11,13 +12,7 @@ extern unsigned long dirsize;
 extern unsigned long dirnumber;
 
 
-int write_until_amount(char *buf, int amount_to_write, int f) {
-    int amount_written = 0;
-    while (amount_written < amount_to_write) {
-        amount_written += write(f, buf+amount_written, amount_to_write-amount_written);
-    }
-    return 1;
-}
+
 
 int put_server(int channel, struct edpkt cmd) {
     printf("put command\n");
