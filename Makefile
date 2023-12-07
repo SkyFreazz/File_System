@@ -1,4 +1,4 @@
-CC=gcc -Wall -g
+CC=gcc -Wall -lssl -lcrypto
 DIR=$(CURDIR)
 export
 
@@ -40,6 +40,13 @@ ulib/server/ls.o: uinclude/server/ls.h usrc/server/ls.c
 ulib/server/cat.o: uinclude/server/cat.h usrc/server/cat.c
 	$(CC) -c -o $@ usrc/server/cat.c
 
+
+ulib/server/cipher.o: uinclude/server/cipher.h usrc/server/cipher.c
+	$(CC) -c -o $@ usrc/server/cipher.c
+
+ulib/server/utils.o: uinclude/server/utils.h usrc/server/utils.c
+	$(CC) -c -o $@ usrc/server/utils.c
+
 ulib/client/make_cmd.o: uinclude/client/make_cmd.h usrc/client/make_cmd.c
 	$(CC) -c -o $@ usrc/client/make_cmd.c
 
@@ -61,18 +68,21 @@ ulib/client/putc.o: uinclude/client/putc.h usrc/client/putc.c
 ulib/client/catc.o: uinclude/client/catc.h usrc/client/catc.c
 	$(CC) -c -o $@ usrc/client/catc.c
 
+ulib/client/analyze_cmd.o: uinclude/client/analyze_cmd.h usrc/client/analyze_cmd.c
+	$(CC) -c -o $@ usrc/client/analyze_cmd.c
+
 ulib/student_client.o: include/student_client.h usrc/student_client.c
 	$(CC) -c -o $@ usrc/student_client.c
 
 ulib/student_server.o: include/student_server.h usrc/student_server.c
 	$(CC) -c -o $@ usrc/student_server.c
 
-bin/EDclient/client: lib/nettools.o lib/utilities.o ulib/student_client.o ulib/communication.o lib/client.o ulib/client/make_cmd.o ulib/client/rmc.o ulib/client/putc.o ulib/client/cpc.o ulib/client/getc.o ulib/client/lsc.o ulib/client/catc.o
-	$(CC) -o $@ lib/nettools.o lib/utilities.o ulib/student_client.o ulib/communication.o lib/client.o ulib/client/make_cmd.o ulib/client/rmc.o ulib/client/putc.o ulib/client/cpc.o ulib/client/getc.o ulib/client/lsc.o ulib/client/catc.o
+bin/EDclient/client: lib/nettools.o lib/utilities.o ulib/student_client.o ulib/communication.o lib/client.o ulib/client/make_cmd.o ulib/client/rmc.o ulib/client/putc.o ulib/client/cpc.o ulib/client/getc.o ulib/client/lsc.o ulib/client/catc.o ulib/client/analyze_cmd.o
+	$(CC) -o $@ lib/nettools.o lib/utilities.o ulib/student_client.o ulib/communication.o lib/client.o ulib/client/make_cmd.o ulib/client/rmc.o ulib/client/putc.o ulib/client/cpc.o ulib/client/getc.o ulib/client/lsc.o ulib/client/catc.o ulib/client/analyze_cmd.o
 	ln -f $@ bin/
 
-bin/EDserver/server: lib/nettools.o ulib/student_server.o ulib/communication.o ulib/server/put.o ulib/server/rm.o ulib/server/cp.o ulib/server/cat.o ulib/server/get.o lib/server.o ulib/server/ls.o
-	$(CC) -o $@ lib/nettools.o ulib/student_server.o ulib/communication.o lib/server.o ulib/server/rm.o ulib/server/cp.o ulib/server/cat.o ulib/server/get.o ulib/server/put.o ulib/server/ls.o
+bin/EDserver/server: lib/nettools.o ulib/student_server.o ulib/communication.o ulib/server/put.o ulib/server/rm.o ulib/server/cp.o ulib/server/cat.o ulib/server/get.o lib/server.o ulib/server/ls.o ulib/server/cipher.o ulib/server/utils.o
+	$(CC) -o $@ lib/nettools.o ulib/student_server.o ulib/communication.o lib/server.o ulib/server/rm.o ulib/server/cp.o ulib/server/cat.o ulib/server/get.o ulib/server/put.o ulib/server/ls.o ulib/server/cipher.o ulib/server/utils.o -lssl -lcrypto
 	ln -f $@ bin/
 
 clean:
@@ -88,10 +98,10 @@ reset:
 	if [ -f ./bin/EDclient/client ]; then \
 		cp bin/EDclient/client reset/EDclient/client; \
 	fi
-	rm -f bin/EDclient/* bin/EDserver/*
-	cp reset/EDserver/* bin/EDserver/
+	rm -rf bin/EDclient/* bin/EDserver/*
+	cp -r reset/EDserver/* bin/EDserver/
 	cp reset/EDclient/* bin/EDclient/
-	rm -f reset/EDserver/server reset/EDclient/client
+	rm -rf reset/EDserver/server reset/EDclient/client
 
 test: all
 	$(MAKE) test -C tests/

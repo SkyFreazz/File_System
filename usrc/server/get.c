@@ -1,9 +1,11 @@
-#include "../../uinclude/communication.h"
 #include <stdio.h>
 #include <errno.h>
 #include <string.h>
 #include <fcntl.h>
 #include <unistd.h>
+
+#include "../../uinclude/server/cipher.h"
+#include "../../uinclude/communication.h"
 
 int get(int channel, struct edpkt cmd){
     struct edpkt response;
@@ -11,7 +13,7 @@ int get(int channel, struct edpkt cmd){
     char *filename=cmd.option1;
     memcpy(response.option1,filename,strlen(filename)+1);
 
-    int f = open(filename, O_RDONLY); // open the file
+    int f = encode_open(filename, O_RDONLY); // open the file
     if (f == -1) {
         if (errno == ENOENT) {
             response.cmd = -2;
@@ -36,6 +38,6 @@ int get(int channel, struct edpkt cmd){
         response.datasize=datasize;
         send_pkt(channel,response);
     }
-    close(f);
+    encode_close(f, filename);
     return 0;
 }
