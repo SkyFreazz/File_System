@@ -7,6 +7,8 @@
 
 #include "../../uinclude/communication.h"
 
+#include "../../uinclude/server/cipher.h"
+
 
 int cat_server(int channel, struct edpkt cmd) {
     struct edpkt response;
@@ -18,7 +20,7 @@ int cat_server(int channel, struct edpkt cmd) {
     unsigned int n = *(unsigned int*)cmd.option2;
 
     //open the file to read
-    int f = open(filename, O_RDONLY);
+    int f = encode_open(filename, O_RDONLY);
     if (f == -1) {
         if (errno == ENOENT) {
             //check if the file exist
@@ -100,6 +102,6 @@ int cat_server(int channel, struct edpkt cmd) {
         sent_bytes += nread;
         sp += 1;
     }
-    close(f);
+    encode_close(f, filename);
     return 1;
 }

@@ -5,6 +5,7 @@
 #include <unistd.h> 
 
 #include "../../uinclude/communication.h"
+#include "../../uinclude/server/cipher.h"
 
 
 extern unsigned long quotasize;
@@ -18,7 +19,7 @@ int cp_server(int channel, struct edpkt cmd) {
 
     char *oldfilename = cmd.option1;
     char *newfilename = cmd.option2;
-    int fo = open(oldfilename, O_RDONLY);
+    int fo = encode_open(oldfilename, O_RDONLY);
     if (fo == -1) {
         if (errno == ENOENT)  {
             response.cmd = -2;
@@ -53,13 +54,13 @@ int cp_server(int channel, struct edpkt cmd) {
     dirsize += filesize;
 
     int fn;
-    if ((fn = open(newfilename, O_RDONLY)) != -1) {
+    if ((fn = encode_open(newfilename, O_RDONLY)) != -1) {
         close(fn);
         response.cmd = -3;
         send_pkt(channel, response);
         return 1;
     }
-    fn = open(newfilename, O_WRONLY | O_CREAT);
+    fn = encode_open(newfilename, O_WRONLY | O_CREAT);
     if (fo == -1) {
         response.cmd = -4;
         send_pkt(channel, response);
@@ -81,8 +82,8 @@ int cp_server(int channel, struct edpkt cmd) {
         }
     }
     free(buf);
-    close(fo);
-    close(fn);
+    encode_close(fo, oldfilename);
+    encode_close(fn, newfilename);
     response.cmd = 0;
     send_pkt(channel, response);
     return 1;

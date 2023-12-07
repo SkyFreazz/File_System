@@ -1,4 +1,3 @@
-#include "../../uinclude/communication.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/types.h>
@@ -9,6 +8,10 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <glob.h>
+
+#include "../../uinclude/communication.h"
+#include "../../uinclude/server/cipher.h"
+
 
 int ls(int channel, struct edpkt cmd){
     struct edpkt response;
@@ -41,25 +44,28 @@ int ls(int channel, struct edpkt cmd){
             response.cmd = -4;
         }     
         send_pkt(channel, response);
+        free(buffer);
         return 0;
     }
+    
     for (int i=0; i<globbuf.gl_pathc; i++) {
         name=globbuf.gl_pathv[i];
         
         nb+=strlen(name)+1; // +1 for the coma
 
         // we take the length of our string containing the size of the file
-        f = open(name, O_RDONLY);
+        f = encode_open(name, O_RDONLY);
         if (f == -1) {
             response.cmd = -4;
             send_pkt(channel, response);
             fprintf(stderr,"error: %d", errno);
+            free(buffer);
             return 0;
         }
         filesize = lseek(f, 0, SEEK_END);
         sprintf(buffer,"%d",filesize);
         nb+=strlen(buffer)+1; // +1 for the coma
-        close(f);
+        encode_close(f, name);
         
     }
     if (nb==0){ // If the directory is empty
@@ -115,7 +121,7 @@ int ls(int channel, struct edpkt cmd){
             }
 
             // We take the size of the file now
-            f = open(name, O_RDONLY);
+            f = encode_open(name, O_RDONLY);
             if (f == -1) {
                 response.cmd = -4;
                 send_pkt(channel, response);
@@ -125,7 +131,7 @@ int ls(int channel, struct edpkt cmd){
             filesize = lseek(f, 0, SEEK_END);
             sprintf(buffer,"%d",filesize);
             lensize=strlen(buffer);
-            close(f);
+            encode_close(f, name);
 
             // if the string representing the size of file is too long for the remaining bytes of data
             if ((k+lensize)>4027){

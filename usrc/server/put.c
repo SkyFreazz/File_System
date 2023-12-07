@@ -3,6 +3,7 @@
 #include <unistd.h> 
 
 #include "../../uinclude/communication.h"
+#include "../../uinclude/server/cipher.h"
 
 extern unsigned long quotasize;
 extern unsigned long quotanumber;
@@ -43,14 +44,14 @@ int put_server(int channel, struct edpkt cmd) {
     dirsize += filesize;
 
     int f;
-    if ((f = open(filename, O_RDONLY)) != -1) {
+    if ((f = encode_open(filename, O_RDONLY)) != -1) {
         //file already exist
-        close(f);
+        encode_close(f, filename);
         response.cmd = -3;
         send_pkt(channel, response);
         return 1;
     }
-    f = open(filename, O_WRONLY | O_CREAT);
+    f = encode_open(filename, O_WRONLY | O_CREAT);
     if (filesize <= 4027) {
         //handle one packet file
         write_until_amount(cmd.data, filesize, f);
@@ -68,7 +69,7 @@ int put_server(int channel, struct edpkt cmd) {
         while(amount_written < filesize) {
             err = recv_pkt(channel, &pkt);
             if (err != 1) {
-                close(f);
+                encode_close(f, filename);
                 remove(filename);
                 if (err == -2) {
                     response.cmd = -1;
@@ -82,7 +83,7 @@ int put_server(int channel, struct edpkt cmd) {
             }
             //ABORT
             if (cmd.cmd == -4) {
-                close(f);
+                encode_close(f, filename);
                 remove(filename);
                 return 1;
             }
@@ -92,7 +93,7 @@ int put_server(int channel, struct edpkt cmd) {
         }
         response.cmd = 0;     
     }
-    close(f);
+    encode_close(f, filename);
     send_pkt(channel, response);
     return 1;
 }
