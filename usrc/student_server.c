@@ -228,6 +228,11 @@ int student_server(int channel, int argc, char *argv[])
                     logged = 1;
                     memcpy(iv, users[i].iv, 16);
                     iv[16] = '\0';
+
+                    resp.cmd = 0;
+                    resp.datasize = 0;
+                    send_pkt(channel, resp);
+
                     break; // no need to continue the for loop
                 }
                 perror("incorrect key\n");
