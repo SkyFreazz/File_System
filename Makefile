@@ -98,10 +98,10 @@ reset:
 	if [ -f ./bin/EDclient/client ]; then \
 		cp bin/EDclient/client reset/EDclient/client; \
 	fi
-	rm -f bin/EDclient/* bin/EDserver/*
-	cp reset/EDserver/* bin/EDserver/
+	rm -rf bin/EDclient/* bin/EDserver/*
+	cp -r reset/EDserver/* bin/EDserver/
 	cp reset/EDclient/* bin/EDclient/
-	rm -f reset/EDserver/server reset/EDclient/client
+	rm -rf reset/EDserver/server reset/EDclient/client
 
 test: all
 	$(MAKE) test -C tests/

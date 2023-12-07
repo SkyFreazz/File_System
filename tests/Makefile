@@ -34,7 +34,7 @@ test:
 		cd $(DIR)/bin/EDserver&& \
 		(./server -directory $(DIR)/tests/server/$$(basename $$t)/ -quotasize 200000 -quotanumber 8 >> $(DIR)/tests/Tests.log 2>&1 & sleep 0.01) >> $(DIR)/tests/Debug.txt 2>&1; \
 		cd $(DIR)/bin/EDclient&& \
-		(./client 127.0.0.1 49152 -directory $(DIR)/tests/client/$$(basename $$t)/ -analyze $(DIR)/tests/$$(basename $$t) > $(DIR)/tests/results/$$(basename $$t) 2>>$(DIR)/tests/Tests.log) >> $(DIR)/tests/Debug.txt 2>&1; \
+		(./client 127.0.0.1 49152 -login nicolas "W},sCc?iFJ/lR;'rPwe,_R<yMz3^P3w(" -directory $(DIR)/tests/client/$$(basename $$t)/ -analyze $(DIR)/tests/$$(basename $$t) > $(DIR)/tests/results/$$(basename $$t) 2>>$(DIR)/tests/Tests.log) >> $(DIR)/tests/Debug.txt 2>&1; \
 		ls $(DIR)/tests/client/$$(basename $$t) > $(DIR)/tests/results/$$(basename $$t)_dirs; \
 		ls $(DIR)/tests/server/$$(basename $$t)/nicolas >> $(DIR)/tests/results/$$(basename $$t)_dirs; \
 		if diff -q $(DIR)/tests/golden/$$(basename $$t) $(DIR)/tests/results/$$(basename $$t) > /dev/null; then \

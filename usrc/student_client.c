@@ -52,6 +52,9 @@ int student_client(int channel, int argc, char *argv[])
     int analyze = 0;
     char *analyze_str;
     char *dir;
+    char *username;
+    char *key;
+    struct edpkt pkt;
 
     // starting args
     for (int i = 0; i < argc; i++)
@@ -73,9 +76,81 @@ int student_client(int channel, int argc, char *argv[])
                 if (!isDir(dir))
                 {
                     fprintf(stderr, "%s is not a directory\n", dir);
-                    exit(0);
+                    return 0;
                 }
                 chdir(dir);
+            }
+            else if (strcmp(argv[i], "-login") == 0) // login in argument
+            {
+                username = argv[i + 1]; // take the directory given in argument
+                key = argv[i + 2];
+                if (strlen(key) != 32)
+                {
+                    fprintf(stderr, "The key format is not valid\n");
+                    return 0;
+                }
+                if (strlen(username) > 31)
+                {
+                    fprintf(stderr, "Too long username\n");
+                    return 0;
+                }
+                pkt.cmd = 7;
+                memcpy(pkt.option1, username, strlen(username) + 1);
+                pkt.datasize = 32;
+                memcpy(pkt.data, key, 32);
+                if (send_pkt(channel, pkt) == 0)
+                {
+                    fprintf(stderr, "Connection closed \n");
+                    return 0;
+                }
+                int err = recv_pkt(channel, &pkt);
+                // Error handling
+                if (err < 0)
+                {
+                    return 0;
+                }
+                if (pkt.cmd != 0)
+                {
+                    if (pkt.cmd == -10)
+                    {
+                        fprintf(stderr, "Wrong username / password\n");
+                    }
+                    return 0;
+                }
+            }
+            else if (strcmp(argv[i], "-register") == 0) // register in argument
+            {
+                username = argv[i + 1]; // take the directory given in argument
+                if (strlen(username) > 31)
+                {
+                    fprintf(stderr, "Too long username\n");
+                    return 0;
+                }
+                pkt.cmd = 8;
+                memcpy(pkt.option1, username, strlen(username) + 1);
+                pkt.datasize = 0;
+                if (send_pkt(channel, pkt) == 0)
+                {
+                    fprintf(stderr, "Connection closed \n");
+                    return 0;
+                }
+                int err = recv_pkt(channel, &pkt);
+                // Error handling
+                if (err < 0)
+                {
+                    return 0;
+                }
+                if (pkt.cmd != 8)
+                {
+                    if (pkt.cmd == -10)
+                    {
+                        fprintf(stderr, "Username already taken\n");
+                    }
+                    return 0;
+                }
+                key = pkt.data;
+                key[pkt.datasize] = '\0';
+                printf("Your key : %s\n", key);
             }
             else
             {
