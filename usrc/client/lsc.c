@@ -59,7 +59,7 @@ int ls_client(int channel, usercommand ucmd)
         }
 
         memcpy(s + c, r.data, r.datasize);
-        c += r.datasize + 1;
+        c += r.datasize;
     }
 
     s[c] = '\0'; // end of string
