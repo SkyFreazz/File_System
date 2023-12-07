@@ -24,7 +24,7 @@
 #include <fcntl.h>
 
 // include all the file we create
-#include "../uinclude/client/make_cmd.h"
+#include "../uinclude/client/analyze_cmd.h"
 
 #include <sys/stat.h>
 
@@ -134,7 +134,7 @@ int student_client(int channel, int argc, char *argv[])
             }
             memcpy(cmd, list_cmd + j, i - j);
             cmd[i - j] = '\0';
-            int ret = make_cmd(cmd, channel);
+            int ret = analyze_cmd(cmd, channel);
             if (ret == 0 || ret == 1)
             {
                 free(list_cmd);
@@ -163,7 +163,7 @@ int student_client(int channel, int argc, char *argv[])
         printf("$ ED command > ");                    // For more realism
         while (fgets(userStr, MAXSTR, stdin) != NULL) // we take the command
         {
-            int ret = make_cmd(userStr, channel);
+            int ret = analyze_cmd(userStr, channel);
             if (ret == 0 || ret == 1) // exit or restart command
             {
                 return ret;
@@ -178,7 +178,7 @@ int student_client(int channel, int argc, char *argv[])
         char userStr[MAXSTR];
         while (fgets(userStr, MAXSTR, stdin) != NULL)
         {
-            int ret = make_cmd(userStr, channel);
+            int ret = analyze_cmd(userStr, channel);
             if (ret == 0 || ret == 1)
             {
                 return ret;
