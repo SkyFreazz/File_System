@@ -25,7 +25,10 @@ int make_cmd(char *cmd, int channel)
     // check the command and return a structure with command and parameters in different strings
     if ((parse_commandline(&ucmd, cmd)) == 0)
     {
-        fprintf(stderr, "Error in the command %s \n", cmd);
+        if (strcmp(ucmd.cmd, "") == 0)
+        {
+            fprintf(stderr, "Error in the command %s \n", cmd);
+        }
         err = -6;
     }
     else
