@@ -43,7 +43,7 @@ int rm(int channel, struct edpkt cmd){
         dirsize-=filesize; // We retake the size of our last file
     }
     else{
-        printf("Command fails");
+        fprintf(stderr, "Command fails");
         response.cmd=-4;
     }
     

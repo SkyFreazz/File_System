@@ -76,7 +76,6 @@ char *read_until_separator_or_eof(FILE *file, const char *separator, int include
 int read_users(const char *filename, User **users_out)
 {
     FILE *file = fopen(filename, "r"); // Attempt to open the file for reading
-    printf("users.txt opened\n");
     User *users = NULL; // Pointer to the array of User structures, initially NULL
     int count = 0;      // Counter to keep track of the number of users
 
@@ -127,7 +126,6 @@ int read_users(const char *filename, User **users_out)
         users[count - 1].crypted_username = crypted_username;
         users[count - 1].iv = (unsigned char *)iv;
     }
-    printf("users.txt closed\n");
     fclose(file);       // Close the file
     *users_out = users; // Set the pointer to point to the newly allocated users array
     return count;       // Return the number of users read
