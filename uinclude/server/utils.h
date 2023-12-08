@@ -12,6 +12,7 @@ typedef struct
 
 int write_until_amount(char *buf, int amount_to_write, int f);
 int read_users(const char *filename, User **users_out);
+void free_users(User *users, int count);
 int compare_bits(void *ptr1, void *ptr2, size_t n);
 char *get_current_abs_path();
 void generate_random_iv(unsigned char iv[17]);

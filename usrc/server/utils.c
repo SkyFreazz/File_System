@@ -11,14 +11,26 @@
 
 #define MAX_LENGTH 1024
 
+
+/* Does the same as the write function but always write amount_to_write
+ * characters
+ */
 int write_until_amount(char *buf, int amount_to_write, int f) {
     int amount_written = 0;
+    int written;
     while (amount_written < amount_to_write) {
-        amount_written += write(f, buf+amount_written, amount_to_write-amount_written);
+        written = write(f, buf+amount_written, amount_to_write-amount_written);
+        if (written <= 0) {
+            fprintf(stderr, "error %d during write", errno);
+            return written;
+        }
+        amount_written += written;
     }
     return 1;
 }
 
+/* read in a file until it find a separator or an EOF
+ */
 char *read_until_separator_or_eof(FILE *file, const char *separator, int include_separator)
 {
     // Initialize a dynamic string with an initial capacity
@@ -143,6 +155,9 @@ void free_users(User *users, int count)
     free(users); // Free the memory allocated for the array itself
 }
 
+/* compare 2 arrays of bites***
+* return 0 if they are equal
+*/
 int compare_bits(void *ptr1, void *ptr2, size_t n)
 {
     uint8_t *bytes1 = (uint8_t *)ptr1;
@@ -183,9 +198,12 @@ char *get_current_abs_path()
         perror("getcwd() error");
         return NULL;
     }
-    return cwd; // Caller is responsible for freeing the memory
+    return cwd; 
 }
 
+/* generate a random IV of 16 bytes
+ * The IV can contain any ascii character
+ */
 void generate_random_iv(unsigned char iv[17])
 {
     // Seed the random number generator with the current time
@@ -199,6 +217,10 @@ void generate_random_iv(unsigned char iv[17])
     iv[17] = '\0';
 }
 
+
+/* generate a random KEY of 32 bytes
+ * The KEY can contain any ascii character except " and \
+ */
 void generate_random_key(unsigned char key[33])
 {
     // Seed the random number generator with the current time

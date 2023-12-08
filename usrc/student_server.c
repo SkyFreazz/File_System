@@ -37,10 +37,6 @@
 
 #include <stdint.h>
 
-
-
-
-
 unsigned long quotasize = ULONG_MAX;
 unsigned long quotanumber = ULONG_MAX;
 // unsigned char key[33]; // the 256 bits encryption key
@@ -48,7 +44,6 @@ unsigned long quotanumber = ULONG_MAX;
 
 unsigned char *key;
 unsigned char *iv;
-;
 
 int first_start = 1;
 char *path;
@@ -69,6 +64,11 @@ int isDir(const char *fileName)
 
 int student_server(int channel, int argc, char *argv[])
 {
+    // Writing to a closed socket causes a SIGPIPE signal, which makes
+    // the program exit. The following line inhibits this default behaviour.
+    // Then, these problematic writes will simply return -1, put the EPIPE
+    // in errno, and not cause an exit.
+    // (cf the line with "EPIPE" in send_pkt in usrc/communication.c).
     key = malloc(33 * sizeof(unsigned char));
     iv = malloc(17 * sizeof(unsigned char));
     // in case of restart of the server, we must restore the current directory to the original
@@ -81,12 +81,6 @@ int student_server(int channel, int argc, char *argv[])
     {
         chdir(path);
     }
-
-    // Writing to a closed socket causes a SIGPIPE signal, which makes
-    // the program exit. The following line inhibits this default behaviour.
-    // Then, these problematic writes will simply return -1, put the EPIPE
-    // in errno, and not cause an exit.
-    // (cf the line with "EPIPE" in send_pkt in usrc/communication.c).
     signal(SIGPIPE, SIG_IGN);
 
     // starting args
@@ -127,41 +121,46 @@ int student_server(int channel, int argc, char *argv[])
     resp.datasize = 0;
     int err;
     // handle login
+    // A lot of the functions used to handle the login can be found in utils.c
     err = recv_pkt(channel, &cmd);
     if (err <= 0)
     {
         // if the reception of the packet fails for any reasons, stop the program
+        fprintf(stderr, "recv_pkt failed with error %d", err);
         return 0;
     }
     // the first pkt from the server must be the credentials for login
     char *username = cmd.option1;
-    User *users;
-    int user_count = read_users("users.txt", &users);
+    User *users; // create a users array
+    int user_count = read_users("users", &users);
     switch (cmd.cmd)
     {
     case 8:
         /* code for registering a new user*/
-        //check if the user already exist
+        // check if the user already exist
         printf("register mode\n");
         for (int i = 0; i < user_count; ++i)
         {
-            if (strcmp(users[i].username, username) == 0) {
+            if (strcmp(users[i].username, username) == 0)
+            {
                 resp.cmd = -10;
                 resp.datasize = 0;
                 fprintf(stderr, "The user %s\n already exist", username);
                 send_pkt(channel, resp);
+                free_users(users, user_count);
                 return 0;
             }
         }
-        generate_random_iv(iv);
-        generate_random_key(key);
+        // we create a new user
+        generate_random_iv(iv);   // we generate a random IV
+        generate_random_key(key); // we generate a random KEY
         char cipher_username[48];
         char *separator = ":::";
         char *nl = "\n";
-        unsigned int cipher_len = encrypt(username, strlen(username), key, iv, cipher_username);
+        unsigned int cipher_len = encrypt(username, strlen(username), key, iv, cipher_username); // encrypt function from cypher.c
         char cipher_len_str[11];
         sprintf(cipher_len_str, "%u", cipher_len);
-        int f = open("users.txt", O_WRONLY | O_APPEND | O_CREAT, 0666);
+        int f = open("users", O_WRONLY | O_APPEND | O_CREAT, 0666); // we open the users file in order to add a new user to the list
         write_until_amount(username, strlen(username) + 1, f);
         write_until_amount(separator, strlen(separator), f);
         write_until_amount(cipher_len_str, strlen(cipher_len_str) + 1, f);
@@ -175,14 +174,22 @@ int student_server(int channel, int argc, char *argv[])
         resp.cmd = 8;
         resp.datasize = 32;
         memcpy(resp.data, key, 32);
+        // send the packet to the client containing the key to the new user
         send_pkt(channel, resp);
         printf("user %s created\n", username);
         return 0;
         break;
     case 7:
         /* code for login*/
+        if (cmd.datasize != 32)
+        {
+            fprintf(stderr, "the key received from the client doesn't have the good length");
+            resp.cmd = -9; // username or password incorrect
+            send_pkt(channel, resp);
+            return 0;
+        }
         memcpy(key, cmd.data, 32);
-        key[32] = '\0';       
+        key[32] = '\0';
         int logged = 0;
         for (int i = 0; i < user_count; ++i)
         {
@@ -198,7 +205,7 @@ int student_server(int channel, int argc, char *argv[])
                     break;
                 }
                 // we compare if the 2 crypted username are equal
-                if (compare_bits(users[i].crypted_username, cipher_username, crypted_username_len) == 0)
+                if (compare_bits(users[i].crypted_username, cipher_username, crypted_username_len*sizeof(char)) == 0)
                 {
                     printf("user authentificated\n");
                     // the user is connected
@@ -213,6 +220,7 @@ int student_server(int channel, int argc, char *argv[])
                             // return a -4 code to client
                             resp.cmd = -4;
                             send_pkt(channel, resp);
+                            free_users(users, user_count);
                             return 0;
                         }
                     }
@@ -223,6 +231,7 @@ int student_server(int channel, int argc, char *argv[])
                         // return a -4 code to client
                         resp.cmd = -4;
                         send_pkt(channel, resp);
+                        free_users(users, user_count);
                         return 0;
                     }
                     logged = 1;
@@ -238,6 +247,7 @@ int student_server(int channel, int argc, char *argv[])
                 perror("incorrect key\n");
             }
         }
+        free_users(users, user_count);
         if (!logged)
         {
             perror("the username or password is incorrect\n");
@@ -302,11 +312,6 @@ int student_server(int channel, int argc, char *argv[])
         }
         else
         {
-            // printf("Command: %d\n", cmd.cmd);
-            // printf("Data Size: %hu\n", cmd.datasize);
-            // printf("Option 1: %s\n", cmd.option1);
-            // printf("Option 2: %u\n", *(unsigned int *)cmd.option2);
-            // printf("Data: %s\n", cmd.data);
             switch (cmd.cmd)
             {
             case 1:
@@ -341,4 +346,3 @@ int student_server(int channel, int argc, char *argv[])
     }
     return 0;
 }
-
