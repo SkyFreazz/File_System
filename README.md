@@ -416,6 +416,7 @@ username already taken
 
 ### server side
 We modified the structure of the directory used by the server
+```
 .
 └── EDserver
     ├── nicolas
@@ -423,6 +424,7 @@ We modified the structure of the directory used by the server
     │   ├── serverbinary
     │   └── serversmall
     └── users
+```
 * On the root of the server directory, there is a `users` file that contains all users
 * For each user, there is a directory containing his personal files.
 
