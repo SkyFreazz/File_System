@@ -9,15 +9,20 @@
 #include <string.h>
 #include <fcntl.h>
 #include <unistd.h>
+#include <errno.h>
 #include "../../uinclude/communication.h"
 
 // Creation of a function that will write all the buffer we give
-int write_until_amount(char *buf, int amount_to_write, int f)
-{
+int write_until_amount(char *buf, int amount_to_write, int f) {
     int amount_written = 0;
-    while (amount_written < amount_to_write)
-    {
-        amount_written += write(f, buf + amount_written, amount_to_write - amount_written);
+    int written;
+    while (amount_written < amount_to_write) {
+        written = write(f, buf+amount_written, amount_to_write-amount_written);
+        if (written <= 0) {
+            fprintf(stderr, "error %d during write", errno);
+            return written;
+        }
+        amount_written += written;
     }
     return 1;
 }
