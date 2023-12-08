@@ -15,8 +15,10 @@
 #include "../../uinclude/client/make_cmd.h"
 #include "../../uinclude/client/analyze_cmd.h"
 
+//function to retrieve files respecting the pattern (filename) on the server side
 int lsstar(char *filename, int channel, struct tab_files *tab)
 {
+    //Creation of the packet
     struct edpkt pkt;
     pkt.cmd = 4;
     pkt.datasize = 0;
@@ -29,6 +31,7 @@ int lsstar(char *filename, int channel, struct tab_files *tab)
         return -8; // modify if necessary
     }
 
+    //Reception of the packet
     struct edpkt r;
     unsigned int pkt_number = -1;
     int MAXDATASIZE = 4027;
@@ -72,6 +75,7 @@ int lsstar(char *filename, int channel, struct tab_files *tab)
     recup[c] = '\0'; // end of string
     c += 1;
 
+    //Counter to know the number of file
     int size = 0;
     char *file;
     char *recup_size = malloc(c * sizeof(char));
@@ -86,11 +90,12 @@ int lsstar(char *filename, int channel, struct tab_files *tab)
     }
     free(recup_size);
 
-    if (size % 2 != 0)
+    if (size % 2 != 0) //somethng is missing in the packet -> RESP error
     {
         return -7;
     }
 
+    //Take all the filename
     size = size / 2;
     char **files = malloc(size * sizeof(char *));
 
@@ -113,6 +118,7 @@ int lsstar(char *filename, int channel, struct tab_files *tab)
     return 0;
 }
 
+//function to free the char** in the struct
 void free_tab(struct tab_files *tab)
 {
     for (int i = 0; i < tab->argc; i++)
@@ -122,6 +128,7 @@ void free_tab(struct tab_files *tab)
     free(tab->argv);
 }
 
+//function that will check if we need to put, remove or get serveral files
 int analyze_cmd(char *line_cmd, int channel)
 {
     glob_t globbuf;
@@ -140,22 +147,24 @@ int analyze_cmd(char *line_cmd, int channel)
 
     if (strcmp(cmd, "put") == 0)
     {
+        //Retrieve the parameter
         char *param = strtok(NULL, " \n\r");
-        if (param == NULL)
+        if (param == NULL) // No parameter -> SYNTAX error
         {
             fprintf(stderr, "Error command");
             ret = make_cmd(line_cmd, channel, -6);
             free(buf);
             return ret;
         }
+        //take all the file w. glob
         glob(param, 0, NULL, &globbuf);
-        if (globbuf.gl_pathc == 0)
+        if (globbuf.gl_pathc == 0) //no file corresponding to the pattern -> MISS error
         {
-            ret = make_cmd(line_cmd, channel, err);
+            ret = make_cmd(line_cmd, channel, -2);
             free(buf);
             return ret;
         }
-        for (int k = 0; k < globbuf.gl_pathc; k++)
+        for (int k = 0; k < globbuf.gl_pathc; k++) //we do the put function for all the file
         {
             char *send_cmd = malloc(70 * sizeof(char));
             strcpy(send_cmd, cmd);
@@ -168,6 +177,7 @@ int analyze_cmd(char *line_cmd, int channel)
     }
     else if (strcmp(cmd, "rm") == 0)
     {
+        //Retrieve the parameter
         char *param = strtok(NULL, " \n\r");
         if (param == NULL) // check if we have a parameter to avoid error
         {
@@ -178,20 +188,20 @@ int analyze_cmd(char *line_cmd, int channel)
         }
         struct tab_files tab;
         tab.argc = 0;
-        err = lsstar(param, channel, &tab);
-        if (err != 0)
+        err = lsstar(param, channel, &tab); //take all the file that match with the param
+        if (err != 0) //error in the lsstar
         {
             ret = make_cmd(line_cmd, channel, err);
             free(buf);
             return ret;
         }
-        if (tab.argc == 0)
+        if (tab.argc == 0) //no file corresponding to the pattern -> MISS error
         {
             ret = make_cmd(line_cmd, channel, -2);
             free(buf);
             return ret;
         }
-        for (int k = 0; k < tab.argc; k++)
+        for (int k = 0; k < tab.argc; k++) //we do the rm function for all the file
         {
             char *send_cmd = malloc(70 * sizeof(char));
             strcpy(send_cmd, cmd);
@@ -204,6 +214,7 @@ int analyze_cmd(char *line_cmd, int channel)
     }
     else if (strcmp(cmd, "get") == 0)
     {
+        //retrieve the first parameter
         char *param = strtok(NULL, " \n\r");
         if (param == NULL) // check if we have a parameter to avoid error
         {
@@ -212,25 +223,26 @@ int analyze_cmd(char *line_cmd, int channel)
             free(buf);
             return ret;
         }
+        //retrieve the second parameter (if it exists)
         char *param2 = strtok(NULL, " \n\r");
         struct tab_files tab;
         tab.argc = 0;
-        int err = lsstar(param, channel, &tab);
-        if (err != 0)
+        int err = lsstar(param, channel, &tab); //check if all the file match with the param
+        if (err != 0) //error in lsstar
         {
             ret = make_cmd(line_cmd, channel, err);
             free(buf);
             return ret;
         }
-        if (tab.argc == 0)
+        if (tab.argc == 0) //no file coreesponding to the pattern -> MISS error
         {
             ret = make_cmd(line_cmd, channel, -2);
             free(buf);
             return ret;
         }
-        if (tab.argc == 1)
+        if (tab.argc == 1) //we do the get function for the only file that match with the pattern
         {
-            if (param2 == NULL)
+            if (param2 == NULL) //no second parameter -> we use the same name as the server's file name
             {
                 char *send_cmd = malloc(70 * sizeof(char));
                 strcpy(send_cmd, cmd);
@@ -244,7 +256,7 @@ int analyze_cmd(char *line_cmd, int channel)
                 free(buf);
                 return ret;
             }
-            else
+            else // we use the second parameter to copy the file in the client
             {
                 char *send_cmd = malloc(70 * sizeof(char));
                 strcpy(send_cmd, cmd);
@@ -259,7 +271,7 @@ int analyze_cmd(char *line_cmd, int channel)
                 return ret;
             }
         }
-        for (int k = 0; k < tab.argc; k++)
+        for (int k = 0; k < tab.argc; k++) //we do the get function for all the file
         {
             char *send_cmd = malloc(70 * sizeof(char));
             strcpy(send_cmd, cmd);
@@ -272,7 +284,7 @@ int analyze_cmd(char *line_cmd, int channel)
         }
         free_tab(&tab);
     }
-    else
+    else //we can just do the make_cmd function
     {
         ret = make_cmd(line_cmd, channel, err);
     }
