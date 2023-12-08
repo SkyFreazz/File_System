@@ -17,14 +17,19 @@
 #include "../../uinclude/client/lsc.h"
 #include "../../uinclude/client/catc.h"
 
-int make_cmd(char *cmd, int channel)
+int make_cmd(char *cmd, int channel, int err)
 {
     usercommand ucmd;
-    int err;
 
     // check the command and return a structure with command and parameters in different strings
-    if ((parse_commandline(&ucmd, cmd)) == 0)
+    if (err != 0)
     {
+        printf("%s\n", cmd);
+        fprintf(stderr, "Error in analyze_cmd\n");
+    }
+    else if ((parse_commandline(&ucmd, cmd)) == 0)
+    {
+        printf("here");
         fprintf(stderr, "Error in the command %s \n", cmd);
         err = -6;
     }
@@ -49,11 +54,11 @@ int make_cmd(char *cmd, int channel)
     - quit or exit (obvious meaning)\n\
     - restart (reset connection and close open files)\n\
     - ls (lists server regular files with authorized names)\n\
-    - put filename (copy filename on server)\n\
-    - get filename1 filename2 (copy server's filename1 to client's filename2)\n\
+    - put pattern (copy all the file that match with pattern on server)\n\
+    - get pattern [filename (optional)] (copy server's files that match with pattern to client with the same name if there are several files or with filename if there is one file and filename is write)\n\
     - cp filename1 filename2 (copy server's filename1 to server's filename2)\n\
     - cat filename1 nb (print nb lines of server's filename to screen)\n\
-    - rm filename (remove server's filename)\n\
+    - rm pattern (remove server's files that match with pattern)\n\
 COMMAND CONSTRAINTS:\n\
     - A file name must not be longer than 31 characters. It must start with a character between 'a' and 'z' or 'A' and 'Z'. Then, it can contain only alphanumerical characters, and '_' and '.'\n\
     - file size must not be greater than 4294967295\n\

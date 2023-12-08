@@ -1,0 +1,17 @@
+# CLIENT CONNECTS to 127.0.0.1:49152 - connected
+help
+COMMANDS ARE:
+    - help (obvious meaning)
+    - quit or exit (obvious meaning)
+    - restart (reset connection and close open files)
+    - ls (lists server regular files with authorized names)
+    - put pattern (copy all the file that match with pattern on server)
+    - get pattern [filename (optional)] (copy server's files that match with pattern to client with the same name if there are several files or with filename if there is one file and filename is write)
+    - cp filename1 filename2 (copy server's filename1 to server's filename2)
+    - cat filename1 nb (print nb lines of server's filename to screen)
+    - rm pattern (remove server's files that match with pattern)
+COMMAND CONSTRAINTS:
+    - A file name must not be longer than 31 characters. It must start with a character between 'a' and 'z' or 'A' and 'Z'. Then, it can contain only alphanumerical characters, and '_' and '.'
+    - file size must not be greater than 4294967295
+    - cat does not accept more than 1000 lines
+    - overwriting file is forbidden and causes an error

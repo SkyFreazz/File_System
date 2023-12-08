@@ -1,0 +1,10 @@
+cp serversmall file1
+cp file1 file2
+cp file2 file11
+cp file11 filebonus
+ls
+get file[1-9] file
+rm ?????????
+ls
+put client*
+ls

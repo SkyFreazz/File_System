@@ -219,28 +219,28 @@
                 return 0;
             }
 
-            // execute all the command in the file
-            int i = 0;
-            int j = 0;
-            char *cmd = malloc(size * sizeof(char));
-            while (list_cmd[i] != '\0' && j < size)
+        // execute all the command in the file
+        int i = 0;
+        int j = 0;
+        char *cmd = malloc(size * sizeof(char));
+        while (list_cmd[i] != '\0' && j < size)
+        {
+            while (list_cmd[i] != '\n' && list_cmd[i] != '\0')
             {
-                while (list_cmd[i] != '\n' && list_cmd[i] != '\0')
-                {
-                    i++;
-                }
-                memcpy(cmd, list_cmd + j, i - j);
-                cmd[i - j] = '\0';
-                int ret = analyze_cmd(cmd, channel);
-                if (ret == 0 || ret == 1)
-                {
-                    free(list_cmd);
-                    free(cmd);
-                    return ret;
-                }
-                j = i + 1;
                 i++;
             }
+            memcpy(cmd, list_cmd + j, i - j);
+            cmd[i - j] = '\0';
+            int ret = analyze_cmd(cmd, channel);
+            if (ret == 0 || ret == 1)
+            {
+                free(list_cmd);
+                free(cmd);
+                return ret;
+            }
+            j = i + 1;
+            i++;
+        }
 
             // procedure to close the file
             if (close(in_fd) < 0)

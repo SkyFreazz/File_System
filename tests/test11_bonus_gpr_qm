@@ -1,0 +1,11 @@
+cp serversmall file1
+cp file1 file2
+cp file2 file3
+cp file3 file4
+cp file4 file11
+ls
+get file?
+rm file?
+ls
+put file?
+ls
