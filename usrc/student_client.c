@@ -69,11 +69,11 @@
         }
         if (pkt.cmd != 0)
         {
-            if (pkt.cmd == -10)
+            if (pkt.cmd == -9)
             {
                 fprintf(stderr, "Wrong username / password\n");
             }
-            return -10;
+            return -9;
         }
         return 1;
     }
