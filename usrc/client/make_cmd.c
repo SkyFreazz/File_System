@@ -29,7 +29,6 @@ int make_cmd(char *cmd, int channel, int err)
     }
     else if ((parse_commandline(&ucmd, cmd)) == 0)
     {
-        printf("here");
         fprintf(stderr, "Error in the command %s \n", cmd);
         err = -6;
     }
