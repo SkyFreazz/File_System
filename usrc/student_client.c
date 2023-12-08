@@ -248,9 +248,9 @@
                 fprintf(stderr, "Could not close the file %s\n", analyze_str);
             }
 
-            return 0;
             free(list_cmd);
             free(cmd);
+            return 0;
         }
 
         if (interactive == 1) // interactive mode
