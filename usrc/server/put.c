@@ -50,7 +50,7 @@ int put_server(int channel, struct edpkt cmd) {
         send_pkt(channel, response);
         return 1;
     }
-    f = open(filename, O_WRONLY | O_CREAT);
+    f = open(filename, O_WRONLY | O_CREAT, 0666);
     if (filesize <= 4027) {
         //handle one packet file
         write_until_amount(cmd.data, filesize, f);

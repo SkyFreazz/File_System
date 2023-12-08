@@ -29,7 +29,7 @@ int cp_server(int channel, struct edpkt cmd) {
         else {
             response.cmd = -4;
             send_pkt(channel, response);
-            fprintf(stderr,"error: %d", errno);
+            fprintf(stderr,"error: %d/n", errno);
             return 0;
         }
     }
@@ -59,7 +59,7 @@ int cp_server(int channel, struct edpkt cmd) {
         send_pkt(channel, response);
         return 1;
     }
-    fn = open(newfilename, O_WRONLY | O_CREAT);
+    fn = open(newfilename, O_WRONLY | O_CREAT, 0666);
     if (fo == -1) {
         response.cmd = -4;
         send_pkt(channel, response);
