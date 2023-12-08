@@ -132,7 +132,7 @@ int analyze_cmd(char *line_cmd, int channel)
     // Searching for the command
     char *buf = malloc(strlen(line_cmd) * sizeof(char));
     strcpy(buf, line_cmd);
-    if ((cmd = strtok(buf, " \n")) == NULL)
+    if ((cmd = strtok(buf, " \n\r")) == NULL)
     {
         printf("\n");
         return 2;
@@ -140,7 +140,7 @@ int analyze_cmd(char *line_cmd, int channel)
 
     if (strcmp(cmd, "put") == 0)
     {
-        char *param = strtok(NULL, " \n");
+        char *param = strtok(NULL, " \n\r");
         if (param == NULL)
         {
             fprintf(stderr, "Error command");
@@ -168,7 +168,7 @@ int analyze_cmd(char *line_cmd, int channel)
     }
     else if (strcmp(cmd, "rm") == 0)
     {
-        char *param = strtok(NULL, " \n");
+        char *param = strtok(NULL, " \n\r");
         if (param == NULL) // check if we have a parameter to avoid error
         {
             fprintf(stderr, "Error command");
@@ -204,7 +204,7 @@ int analyze_cmd(char *line_cmd, int channel)
     }
     else if (strcmp(cmd, "get") == 0)
     {
-        char *param = strtok(NULL, " \n");
+        char *param = strtok(NULL, " \n\r");
         if (param == NULL) // check if we have a parameter to avoid error
         {
             fprintf(stderr, "Error command");
@@ -212,7 +212,7 @@ int analyze_cmd(char *line_cmd, int channel)
             free(buf);
             return ret;
         }
-        char *param2 = strtok(NULL, " \n");
+        char *param2 = strtok(NULL, " \n\r");
         struct tab_files tab;
         tab.argc = 0;
         int err = lsstar(param, channel, &tab);
@@ -224,7 +224,6 @@ int analyze_cmd(char *line_cmd, int channel)
         }
         if (tab.argc == 0)
         {
-            printf("here \n");
             ret = make_cmd(line_cmd, channel, -2);
             free(buf);
             return ret;
