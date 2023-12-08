@@ -83,6 +83,7 @@ int cat_server(int channel, struct edpkt cmd) {
     while (sp < np) {
         toread = sp == np-1 ? nb%4027 : 4027; //number of bytes to read
         nread = read(f, data, toread);
+        //the while loop ensure we read toread bytes
         while (nread < toread) {
             nread += read(f, data+nread, toread-nread);
             if (errno != 0) {
