@@ -121,9 +121,9 @@ After that, we copy the first file into the new one. I used a buffer to store th
 ## Client side
 
 This side is covered by Lilian Varinot and Alexandre Fontaine.
-Lilian did student_client and make_command with Alexandre and then :
-- Alexandre did rm, get, cp, ls
-- Lilian did put, cat, and get
+Lilian did student_client and make_cmd with Alexandre and then :
+- Alexandre did rm, get, cp, ls, quit and restart
+- Lilian did put, cat, get and help
 
 The layout is slightly different when the interactive mode is enabled.
 
@@ -491,13 +491,16 @@ In a perfect implementation of AES-256, the IV should be unique to each file. Ho
 
 ## Tests
 
-We wrote five new tests to test our bonuses:
+We wrote eight new tests to test our bonuses:
 ```
 test11_bonus_gpr_star
 test11_bonus_qpr_qm
 test11_bonus_gpr_bracket
 test11_bonus_gpr_mix
 test11_bonus_error
+test0_help
+test0_quit
+test0_restart
 ```
 
 We also had to modify the Makefile of the test to handle the login.
