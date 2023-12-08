@@ -41,22 +41,24 @@ int cp_server(int channel, struct edpkt cmd) {
     if (dirsize+filesize > quotasize) {
         response.cmd = -5;
         send_pkt(channel, response);
+        fprintf(stderr, "quota exceeded");
         return 1;
     }
     //handle quotanumber
     if (dirnumber+1 > quotanumber) {
         response.cmd = -5;
         send_pkt(channel, response);
+        fprintf(stderr, "quota exceeded");
         return 1;
     }
-    dirnumber += 1;
-    dirsize += filesize;
+    
 
     int fn;
     if ((fn = open(newfilename, O_RDONLY)) != -1) {
         close(fn);
         response.cmd = -3;
         send_pkt(channel, response);
+        fprintf(stderr, "The file %s already exists", newfilename);
         return 1;
     }
     fn = open(newfilename, O_WRONLY | O_CREAT, 0666);
@@ -80,6 +82,8 @@ int cp_server(int channel, struct edpkt cmd) {
             }
         }
     }
+    dirnumber += 1;
+    dirsize += filesize;
     free(buf);
     close(fo);
     close(fn);

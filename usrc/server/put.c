@@ -19,7 +19,6 @@ int write_until_amount(char *buf, int amount_to_write, int f) {
 }
 
 int put_server(int channel, struct edpkt cmd) {
-    printf("put command\n");
 
     struct edpkt response;
     response.datasize = 0;
@@ -31,12 +30,14 @@ int put_server(int channel, struct edpkt cmd) {
     if (dirsize+filesize > quotasize) {
         response.cmd = -5;
         send_pkt(channel, response);
+        fprintf(stderr, "quota exceeded");
         return 1;
     }
     //handle quotanumber
     if (dirnumber+1 > quotanumber) {
         response.cmd = -5;
         send_pkt(channel, response);
+        fprintf(stderr, "quota exceeded");
         return 1;
     }
     dirnumber += 1;
@@ -48,6 +49,7 @@ int put_server(int channel, struct edpkt cmd) {
         close(f);
         response.cmd = -3;
         send_pkt(channel, response);
+        fprintf(stderr, "The file %s already exists", filename);
         return 1;
     }
     f = open(filename, O_WRONLY | O_CREAT, 0666);
@@ -70,12 +72,14 @@ int put_server(int channel, struct edpkt cmd) {
             if (err != 1) {
                 close(f);
                 remove(filename);
-                if (err == -2) {
+                if (err == -7) {
                     response.cmd = -1;
+                    fprintf(stderr, "RESP error from recv_pkt");
                     send_pkt(channel, response);
                 }
-                else if (err == -1) {
+                else {
                     response.cmd = -4;
+                    fprintf(stderr, "error %d from recv_pkt", err);
                     send_pkt(channel, response);
                 }
                 return 1;
@@ -84,11 +88,11 @@ int put_server(int channel, struct edpkt cmd) {
             if (cmd.cmd == -4) {
                 close(f);
                 remove(filename);
+                fprintf(stderr, "ABORT from client");
                 return 1;
             }
             write_until_amount(pkt.data, pkt.datasize, f);
             amount_written += pkt.datasize;
-            //handle errors
         }
         response.cmd = 0;     
     }

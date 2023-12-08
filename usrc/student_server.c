@@ -119,7 +119,7 @@ void student_server(int channel, int argc, char *argv[]) {
         err = recv_pkt(channel, &cmd);
         if (err != 1) {
             //handle error
-            printf("error: %d\n", err);
+            fprintf(stderr, "error: %d\n", err);
             if (err == -2) {
                 struct edpkt response;
                 response.datasize = 0;
@@ -129,11 +129,6 @@ void student_server(int channel, int argc, char *argv[]) {
             break;
         }
         else { 
-            //printf("Command: %d\n", cmd.cmd);
-            //printf("Data Size: %hu\n", cmd.datasize);
-            //printf("Option 1: %s\n", cmd.option1);
-            //printf("Option 2: %u\n", *(unsigned int *)cmd.option2);       
-            //printf("Data: %s\n", cmd.data);
             switch (cmd.cmd)
             {
             case 1:

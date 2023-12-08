@@ -24,6 +24,7 @@ int cat_server(int channel, struct edpkt cmd) {
             //check if the file exist
             response.cmd = -2;
             send_pkt(channel, response);
+            fprintf(stderr, "file %s not found", filename);
             return 1;
         }
         else {
@@ -94,6 +95,7 @@ int cat_server(int channel, struct edpkt cmd) {
             response.datasize = 0;
             response.cmd = -4;
             send_pkt(channel, response);
+            fprintf(stderr,"error during read: %d", errno);
             return 0;
         }
         response.datasize = nread;

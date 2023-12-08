@@ -26,8 +26,7 @@ void edpkt_print(struct edpkt pkt) {
 
 
 /* a function to read from channel until the amount_to_receive number of byte is read
- * Returns -1 if cannot read
- *         0 if connection closed
+ * Returns -8 if cannot read or connection closed
  *         1 if successful
  */
 int read_until_amount(int channel, char *buf, int amount_to_receive)
@@ -69,7 +68,7 @@ int recv_pkt(int channel, struct edpkt *cmd)
 
     int err;
     int amount_to_receive;
-    char *buf = malloc(4096 * 8); // allocating 4096 bytes to the buffer that will be used to read the packet
+    char *buf = malloc(4096 * sizeof(char)); // allocating 4096 bytes to the buffer that will be used to read the packet
     char *bufi = buf;             // index to the next empty position on the buffer buf
 
     err = read_until_amount(channel, buf, 2); // reading the first 2 byte of data
