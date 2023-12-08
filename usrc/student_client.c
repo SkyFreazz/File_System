@@ -28,6 +28,8 @@
 
 #include <sys/stat.h>
 
+int interactive = 0;
+
 // function to change the directory if it is in argument
 int isDir(const char *fileName)
 {
@@ -48,7 +50,6 @@ int student_client(int channel, int argc, char *argv[])
     signal(SIGPIPE, SIG_IGN);
 
     // initialize some variable
-    int interactive = 0;
     int analyze = 0;
     char *analyze_str;
     char *dir;

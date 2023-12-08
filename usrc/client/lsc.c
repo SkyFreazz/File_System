@@ -10,6 +10,8 @@
 #include <stdlib.h>
 #include "../../uinclude/communication.h"
 
+extern int interactive;
+
 int ls_client(int channel, usercommand ucmd)
 {
     // Creation of the packet
@@ -62,15 +64,10 @@ int ls_client(int channel, usercommand ucmd)
         c += r.datasize;
     }
 
-    s[c] = '\0'; // end of string
-    c += 1;
-
-    if (!sort_dir(s))
+    if (interactive == 1)
     {
-        // wrong format for s
-        return -1;
+        printf("   ");
     }
-
     int comma = 0;
     for (int i = 0; i < c; i++)
     {
@@ -86,6 +83,10 @@ int ls_client(int channel, usercommand ucmd)
             {
                 // end of line
                 printf("\n");
+                if (interactive == 1)
+                {
+                    printf("   ");
+                }
                 comma--;
             }
         }

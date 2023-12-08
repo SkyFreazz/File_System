@@ -17,6 +17,8 @@
 #include "../../uinclude/client/lsc.h"
 #include "../../uinclude/client/catc.h"
 
+extern int interactive;
+
 int make_cmd(char *cmd, int channel)
 {
     usercommand ucmd;
@@ -33,8 +35,11 @@ int make_cmd(char *cmd, int channel)
     }
     else
     {
-        // display the command
-        printf("%s\n", cmd);
+        if (interactive == 0)
+        {
+            // display the command
+            printf("%s\n", cmd);
+        }
 
         // now we search the command
         if (strcmp(ucmd.cmd, "put") == 0)
@@ -96,11 +101,11 @@ COMMAND CONSTRAINTS:\n\
     }
 
     // Error feedback
-    if (err >= 0) // no error
+    if (err >= 0 && interactive == 0) // no error
     {
         printf("OK\n");
     }
-    else if (err < 0) // there is an error -> we return the error code
+    else if (err < 0 && interactive == 0) // there is an error -> we return the error code
     {
         printf("KO %d\n", err);
     }
