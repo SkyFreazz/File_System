@@ -44,7 +44,7 @@ Contributions
 
 ## files organization
 
-We decided to split each command on separate files. Files specific to the client/server are stored in a client/server folder.
+We decided to split each command into separate files. Files specific to the client/server are stored in a client/server folder.
 We modified the `Makefile` accordingly to compile all our files.
 
 ## Communication
@@ -113,7 +113,7 @@ To avoid the creation of an enormous buffer containing all the data, we need to 
 ### cp command
 
 This function is quite similar to what we did during the labs.
-At the beginning, We check that the copy fit in the quota.
+At the beginning, We check that the copy fits in the quota.
 After that, we copy the first file into the new one. I used a buffer to store the content of a read from the original file and then directly write it to the copy. We repeat that until all the files are cloned. 
 
 
@@ -141,7 +141,7 @@ This function calls the functions of the different commands implemented and hand
 
 ### rm command
 
-It sends a packet containing the code of the function and the file to remove. Then it gets an answer from the server.
+It sends a packet containing the code of the function and the file to remove. Then, it gets an answer from the server.
 
 ### get command
 
@@ -512,6 +512,12 @@ To manually test the cloud, a user Nicolas is already created with the key W},sC
 
 Thus, admitting the current directory is EDclient directory, The following command could be used to connect to the server: `./client localhost 49152 -login nicolas "W},sCc?iFJ/lR;'rPwe,_R<yMz3^P3w("`
 
+# Conclusion
+
+We are satisfied with the outcome of our project since our initial goal was to do all the bonuses, and we have achieved it.
+Regarding points for improvement, we could have planned our work better to enable us to manage our time better.
+
+This project has enabled us to make good progress in C. We were rather late in discovering certain functions such as `realloc`, `strtok` or `strcspn`. With them, we could have produced better code, or at least simpler code, in certain functions of our project.
 
 [the teacher's website]: https://perso.telecom-paristech.fr/apvrille/BasicOS/project.html
 [rules used by the shell]: https://man7.org/linux/man-pages/man7/glob.7.html
