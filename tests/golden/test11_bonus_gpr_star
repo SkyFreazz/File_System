@@ -1,0 +1,66 @@
+# CLIENT CONNECTS to 127.0.0.1:49152 - connected
+cp serversmall file1
+OK
+cp file1 file2
+OK
+cp file2 file3
+OK
+cp file3 file4
+OK
+cp file4 file5
+OK
+ls
+file1		1666
+file2		1666
+file3		1666
+file4		1666
+file5		1666
+serverbig		32892
+serverbinary		41152
+serversmall		1666
+OK
+get file1 file1
+OK
+get file2 file2
+OK
+get file3 file3
+OK
+get file4 file4
+OK
+get file5 file5
+OK
+rm file1
+OK
+rm file2
+OK
+rm file3
+OK
+rm file4
+OK
+rm file5
+OK
+ls
+serverbig		32892
+serverbinary		41152
+serversmall		1666
+OK
+put file1
+OK
+put file2
+OK
+put file3
+OK
+put file4
+OK
+put file5
+OK
+ls
+file1		1666
+file2		1666
+file3		1666
+file4		1666
+file5		1666
+serverbig		32892
+serverbinary		41152
+serversmall		1666
+OK

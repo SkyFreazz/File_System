@@ -1,0 +1,11 @@
+cp serversmall file2
+cp file2 file11
+cp file11 filebonus
+ls
+get serves* file
+rm fil?
+put fil[a-zA-Z1-9]
+ls
+get serversmall file2
+put file?
+ls

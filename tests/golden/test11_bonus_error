@@ -1,0 +1,41 @@
+# CLIENT CONNECTS to 127.0.0.1:49152 - connected
+cp serversmall file2
+OK
+cp file2 file11
+OK
+cp file11 filebonus
+OK
+ls
+file11		1666
+file2		1666
+filebonus		1666
+serverbig		32892
+serverbinary		41152
+serversmall		1666
+OK
+get serves* file
+KO -2
+rm fil?
+KO -2
+put fil[a-zA-Z1-9]
+KO -2
+ls
+file11		1666
+file2		1666
+filebonus		1666
+serverbig		32892
+serverbinary		41152
+serversmall		1666
+OK
+get serversmall file2
+OK
+put file2
+KO -3
+ls
+file11		1666
+file2		1666
+filebonus		1666
+serverbig		32892
+serverbinary		41152
+serversmall		1666
+OK
